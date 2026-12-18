@@ -27,20 +27,22 @@ import { BUILTIN_FONTS } from './fonts.js';
 
     const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.label]));
 
+    const MODE_SUMMARY_LINE = '保护：不碰状态栏 · 自然：优先状态栏自带字体 · 覆盖：全部强换（保留图标与代码）';
+
     const CHAT_MODES = {
         strict: {
             label: '保护模式',
-            shortDesc: '保护：只换正文段落，状态栏与卡片保持原样；自然：状态栏自带字体时优先保留；覆盖：正文与状态栏全部强换（仅留图标/代码）。',
+            shortDesc: MODE_SUMMARY_LINE,
             detail: '只替换正文段落，状态栏和内嵌组件完全保持原样。',
         },
         gentle: {
             label: '自然模式',
-            shortDesc: '保护：只换正文段落，状态栏与卡片保持原样；自然：状态栏自带字体时优先保留；覆盖：正文与状态栏全部强换（仅留图标/代码）。',
+            shortDesc: MODE_SUMMARY_LINE,
             detail: '正文区域统一换字；若状态栏自己指定了字体，优先保留状态栏字体。',
         },
         force: {
             label: '覆盖模式',
-            shortDesc: '保护：只换正文段落，状态栏与卡片保持原样；自然：状态栏自带字体时优先保留；覆盖：正文与状态栏全部强换（仅留图标/代码）。',
+            shortDesc: MODE_SUMMARY_LINE,
             detail: '强制统一正文与状态栏字体，仅保护图标与代码块不被破坏。',
         },
     };
@@ -439,46 +441,44 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             root.innerHTML = `
                 <div class="inline-drawer">
                     <div class="inline-drawer-toggle inline-drawer-header">
-                        <b><i class="fa-solid fa-feather-pointed"></i> 织布鸟字体 (Font Weaver)</b>
+                        <b>织布鸟字体 (Font Weaver)</b>
                         <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
                     </div>
-                    <div class="inline-drawer-content fw_drawer_body">
-                        <!-- 1. Enable Toggle -->
-                        <label class="checkbox_label" for="fw_enabled_toggle">
-                            <input type="checkbox" id="fw_enabled_toggle" />
-                            <span>启用自定义字体</span>
-                        </label>
+                    <div class="inline-drawer-content">
+                        <div class="fw_drawer_body">
+                            <label class="checkbox_label fw_enable_row" for="fw_enabled_toggle">
+                                <input type="checkbox" id="fw_enabled_toggle" />
+                                <span>启用自定义字体</span>
+                            </label>
 
-                        <!-- 2. Quick Font Dropdowns + Reset -->
-                        <div class="fw_block">
-                            <div class="fw_block_title">字体设置</div>
-                            <div class="fw_select_row">
-                                <span class="fw_select_label">聊天正文</span>
-                                <select id="fw_select_chat" class="text_pole fw_select"></select>
-                                <button type="button" class="menu_button fw_reset_mini" id="fw_reset_chat_btn" title="还原聊天正文字体">还原</button>
+                            <div class="fw_block">
+                                <div class="fw_block_title">字体设置</div>
+                                <div class="fw_select_row">
+                                    <span class="fw_select_label">聊天正文</span>
+                                    <select id="fw_select_chat" class="text_pole fw_select"></select>
+                                    <button type="button" class="menu_button fw_reset_mini" id="fw_reset_chat_btn" title="还原聊天正文字体">还原</button>
+                                </div>
+                                <div class="fw_select_row">
+                                    <span class="fw_select_label">酒馆 UI</span>
+                                    <select id="fw_select_ui" class="text_pole fw_select"></select>
+                                    <button type="button" class="menu_button fw_reset_mini" id="fw_reset_ui_btn" title="还原酒馆 UI 字体">还原</button>
+                                </div>
                             </div>
-                            <div class="fw_select_row">
-                                <span class="fw_select_label">酒馆 UI</span>
-                                <select id="fw_select_ui" class="text_pole fw_select"></select>
-                                <button type="button" class="menu_button fw_reset_mini" id="fw_reset_ui_btn" title="还原酒馆 UI 字体">还原</button>
-                            </div>
-                        </div>
 
-                        <!-- 3. Open Font Library Button -->
-                        <button type="button" class="menu_button fw_open_lib_btn" id="fw_open_modal_btn">
-                            <i class="fa-solid fa-swatchbook"></i>
-                            <span>打开字体库</span>
-                        </button>
+                            <button type="button" class="menu_button fw_open_lib_btn" id="fw_open_modal_btn">
+                                <i class="fa-solid fa-swatchbook"></i>
+                                <span>打开字体库</span>
+                            </button>
 
-                        <!-- 4. Component Font Protection Mode -->
-                        <div class="fw_block">
-                            <div class="fw_block_title">文内组件字体保护</div>
-                            <div class="fw_segmented" id="fw_drawer_mode_group">
-                                <button type="button" class="fw_seg_btn" data-mode="strict">保护模式</button>
-                                <button type="button" class="fw_seg_btn" data-mode="gentle">自然模式</button>
-                                <button type="button" class="fw_seg_btn" data-mode="force">覆盖模式</button>
+                            <div class="fw_block">
+                                <div class="fw_block_title">文内组件字体保护</div>
+                                <div class="fw_segmented" id="fw_drawer_mode_group">
+                                    <button type="button" class="fw_seg_btn" data-mode="strict">保护模式</button>
+                                    <button type="button" class="fw_seg_btn" data-mode="gentle">自然模式</button>
+                                    <button type="button" class="fw_seg_btn" data-mode="force">覆盖模式</button>
+                                </div>
+                                <div class="fw_mode_desc" id="fw_drawer_mode_desc"></div>
                             </div>
-                            <div class="fw_mode_desc" id="fw_drawer_mode_desc"></div>
                         </div>
                     </div>
                 </div>

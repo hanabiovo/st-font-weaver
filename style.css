@@ -7,50 +7,58 @@
 #fw_settings_root .fw_drawer_body {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 8px 4px 6px;
+    gap: 8px;
+    padding: 6px 2px 4px;
+}
+
+#fw_settings_root .fw_enable_row {
+    margin: 0;
+    padding: 2px 0;
+    font-size: 13px;
 }
 
 #fw_settings_root .fw_block {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
 }
 
 #fw_settings_root .fw_block_title {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    opacity: 0.78;
+    opacity: 0.68;
+    letter-spacing: 0.02em;
 }
 
 #fw_settings_root .fw_select_row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
     align-items: center;
     gap: 6px;
 }
 
 #fw_settings_root .fw_select_label {
-    width: 58px;
-    flex-shrink: 0;
     font-size: 12px;
-    opacity: 0.85;
+    opacity: 0.82;
+    white-space: nowrap;
 }
 
 #fw_settings_root .fw_select {
-    flex: 1;
+    width: 100%;
     min-width: 0;
     margin: 0;
-    height: 32px;
+    height: 28px;
     padding: 0 8px;
-    font-size: 12.5px;
+    font-size: 12px;
+    line-height: 28px;
 }
 
 #fw_settings_root .fw_reset_mini {
-    flex-shrink: 0;
     width: auto;
     margin: 0;
-    padding: 0 9px;
-    height: 32px;
+    padding: 0 10px;
+    height: 28px;
+    min-height: 28px;
     font-size: 12px;
     white-space: nowrap;
 }
@@ -58,29 +66,32 @@
 #fw_settings_root .fw_open_lib_btn {
     width: 100%;
     margin: 0;
-    padding: 7px 12px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 12px;
     justify-content: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: 12.5px;
 }
 
-/* Segmented Protection Switch (shared by Drawer & Modal) */
+/* Segmented Protection Switch (shared by Drawer & Modal, adapts to light & dark themes) */
 .fw_segmented {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 2px;
     padding: 2px;
-    border-radius: 8px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
-    background: var(--black30a, rgba(0, 0, 0, 0.2));
+    border-radius: 6px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.28));
+    background: transparent;
 }
 
 .fw_seg_btn {
     border: none;
     background: transparent;
     color: var(--SmartThemeBodyColor, inherit);
-    padding: 5px 6px;
-    border-radius: 6px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 4px;
     font-size: 12px;
     cursor: pointer;
     opacity: 0.72;
@@ -90,7 +101,7 @@
 
 .fw_seg_btn:hover {
     opacity: 1;
-    background: var(--white10a, rgba(255, 255, 255, 0.08));
+    background: rgba(128, 128, 128, 0.14);
 }
 
 .fw_seg_btn.fw_active {
@@ -101,9 +112,9 @@
 }
 
 .fw_mode_desc {
-    font-size: 11.5px;
-    line-height: 1.45;
-    opacity: 0.72;
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 0.66;
 }
 
 /* ---------- Modal Backdrop & Shell ---------- */
