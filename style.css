@@ -1,6 +1,6 @@
 /* ============================================================================
- * Font Weaver (织布鸟字体) - Minimalist Native-Aligned Styles (v0.3.0)
- * Strictly scoped to #fw_* / .fw_*; adapts cleanly to both light & dark themes.
+ * Font Weaver (织布鸟字体) - Minimalist Native-Aligned Styles (v0.4.0)
+ * Strictly scoped to #fw_* / .fw_*; inherits SillyTavern native classes & theme.
  * ============================================================================ */
 
 /* ---------- Extensions Settings Drawer ---------- */
@@ -74,7 +74,7 @@
     font-size: 12.5px;
 }
 
-/* Segmented Protection Switch (Drawer) */
+/* Segmented Switch (Drawer & Adder) */
 .fw_segmented {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -119,7 +119,7 @@
 
 /* ============================================================================
  * Main Panel Modal - Classic 3-Section Vertical Typography Picker
- * Top: Target Tabs | Middle: Reading/UI Preview (35-45%) | Bottom: Specimen List
+ * Top: Target Tabs | Middle: Native Static Replica Preview (35–45%) | Bottom: List
  * ============================================================================ */
 #fw_modal_backdrop {
     position: fixed;
@@ -140,8 +140,8 @@
 }
 
 #fw_modal {
-    width: min(680px, 95vw);
-    height: min(820px, 90vh);
+    width: min(760px, 95vw);
+    height: min(860px, 90vh);
     background: var(--SmartThemeBlurTintColor, #1e1f24);
     color: var(--SmartThemeBodyColor, #eaeaea);
     border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.24));
@@ -157,14 +157,14 @@
     box-sizing: border-box;
 }
 
-/* ---------- Section 1: Top Header & Target Tabs ---------- */
+/* ---------- Section 1: Top Header & Two Target Tabs ---------- */
 #fw_modal .fw_top {
     flex-shrink: 0;
     border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.2));
     padding: 10px 14px 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 
 #fw_modal .fw_title_bar {
@@ -203,7 +203,6 @@
     background: rgba(128, 128, 128, 0.15);
 }
 
-/* Two clean underline tabs: 聊天正文 / 酒馆界面 */
 #fw_modal .fw_target_tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -215,7 +214,7 @@
     border-bottom: 2px solid transparent;
     background: transparent;
     color: var(--SmartThemeBodyColor, inherit);
-    padding: 7px 10px 9px;
+    padding: 7px 10px 8px;
     cursor: pointer;
     opacity: 0.64;
     display: flex;
@@ -240,21 +239,20 @@
     font-size: 11px;
     font-weight: 400;
     opacity: 0.72;
-    max-width: 120px;
+    max-width: 130px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-/* ---------- Section 2: Middle Reading / UI Preview Module (35%–45%) ---------- */
+/* ---------- Section 2: Middle Native Replica Preview Module (35%–45%) ---------- */
 #fw_modal .fw_preview_section {
-    flex: 0 0 40%;
-    min-height: 230px;
+    flex: 0 0 42%;
+    min-height: 250px;
     max-height: 45%;
     display: flex;
     flex-direction: column;
     border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.2));
-    background: rgba(128, 128, 128, 0.05);
     overflow: hidden;
 }
 
@@ -262,194 +260,182 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 14px 16px 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    overflow-x: hidden;
+    background-color: var(--SmartThemeChatTintColor, var(--SmartThemeBlurTintColor));
+    text-shadow: 0px 0px calc(var(--shadowWidth, 0) * 1px) var(--SmartThemeShadowColor, transparent);
 }
 
-/* Chat Prose Mock Template */
-#fw_modal .fw_mock_chat {
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
-}
-
-#fw_modal .fw_mock_chat.fw_hidden,
-#fw_modal .fw_mock_ui_scene.fw_hidden {
+#fw_modal .fw_preview_chat_wrap.fw_hidden,
+#fw_modal .fw_preview_ui_wrap.fw_hidden {
     display: none;
 }
 
-#fw_modal .fw_mock_avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.28));
-    background: rgba(128, 128, 128, 0.14);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    color: var(--SmartThemeQuoteColor, #e18a24);
+/* Prevent any delegated SillyTavern listeners from firing inside static preview */
+#fw_modal .fw_preview_static_inner {
+    pointer-events: none;
+    user-select: text;
 }
 
-#fw_modal .fw_mock_chat_body {
-    flex: 1;
-    min-width: 0;
+/* Native Chat Replica Container (mirrors #chat without duplicating #chat ID) */
+#fw_modal .fw_preview_chat_wrap {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    width: 100%;
+    padding: 4px 0 12px;
 }
 
-#fw_modal .fw_mock_chat_meta {
+#fw_modal .fw_preview_chat_wrap .mes {
+    background-color: var(--SmartThemeBotMesBlurTintColor, transparent);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.12));
+}
+
+#fw_modal .fw_preview_chat_wrap .mes[is_user="true"] {
+    background-color: var(--SmartThemeUserMesBlurTintColor, transparent);
+}
+
+#fw_modal .fw_preview_chat_wrap .mes:last-child {
+    border-bottom: none;
+}
+
+/* Keep native hidden controls hidden inside static replica */
+#fw_modal .fw_preview_chat_wrap .mes_edit_buttons,
+#fw_modal .fw_preview_chat_wrap .extraMesButtons,
+#fw_modal .fw_preview_chat_wrap .mes_ghost,
+#fw_modal .fw_preview_chat_wrap .mes_bookmark {
+    display: none;
+}
+
+#fw_modal .fw_preview_chat_wrap .mes_buttons {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
+    opacity: 0.65;
 }
 
-#fw_modal .fw_mock_char_name {
-    font-size: 13px;
-    font-weight: 700;
+#fw_modal .fw_preview_chat_wrap .mesIDDisplay {
+    font-size: calc(var(--mainFontSize, 15px) * 0.72);
+    opacity: 0.55;
+    text-align: center;
+    margin-top: 3px;
 }
 
-#fw_modal .fw_mock_time {
-    font-size: 11px;
-    opacity: 0.5;
+#fw_modal .fw_preview_chat_wrap .timestamp {
+    margin-left: 6px;
+    opacity: 0.58;
 }
 
-#fw_modal .fw_mock_prose {
-    font-size: 14.5px;
-    line-height: 1.75;
-}
-
-#fw_modal .fw_mock_prose p {
-    margin: 0 0 7px;
-}
-
-#fw_modal .fw_mock_prose p:last-child {
-    margin-bottom: 0;
-}
-
-#fw_modal .fw_mock_prose em {
-    opacity: 0.82;
-}
-
-#fw_modal .fw_mock_prose q,
-#fw_modal .fw_mock_prose .fw_quote {
-    color: var(--SmartThemeQuoteColor, inherit);
-}
-
-/* SillyTavern UI Mock Template */
-#fw_modal .fw_mock_ui_scene {
-    border-radius: 10px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.24));
-    background: var(--SmartThemeBlurTintColor, rgba(128, 128, 128, 0.06));
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: 148px 1fr;
-}
-
-#fw_modal .fw_mock_sidebar {
-    border-right: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.2));
-    padding: 8px;
+/* Native UI Replica Container (mirrors SillyTavern User Settings / API panel) */
+#fw_modal .fw_preview_ui_wrap {
+    width: 100%;
+    padding: 12px 14px 14px;
+    background: var(--SmartThemeBlurTintColor, transparent);
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    background: rgba(128, 128, 128, 0.05);
+    gap: 10px;
 }
 
-#fw_modal .fw_mock_side_title {
-    font-size: 11px;
-    font-weight: 700;
-    opacity: 0.62;
-    padding: 0 4px 2px;
-}
-
-#fw_modal .fw_mock_char_item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 6px;
-    border-radius: 6px;
-    font-size: 12px;
-}
-
-#fw_modal .fw_mock_char_item.fw_mock_active {
-    background: rgba(128, 128, 128, 0.16);
-    font-weight: 600;
-}
-
-#fw_modal .fw_mock_dot {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: rgba(128, 128, 128, 0.22);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 9px;
-    flex-shrink: 0;
-}
-
-#fw_modal .fw_mock_main_ui {
-    padding: 9px 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-#fw_modal .fw_mock_setting_row {
+#fw_modal .fw_ui_header_row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
-    gap: 8px;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-#fw_modal .fw_mock_pill {
-    font-size: 11px;
-    padding: 2px 7px;
-    border-radius: 5px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.24));
-    opacity: 0.85;
+#fw_modal .fw_ui_header_row h3 {
+    margin: 0;
+    font-size: calc(var(--mainFontSize, 15px) * 1.12);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
-#fw_modal .fw_mock_composer {
-    margin-top: auto;
+#fw_modal .fw_ui_toolbar {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding-top: 4px;
-    border-top: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.16));
+    flex-wrap: wrap;
 }
 
-#fw_modal .fw_mock_input {
+#fw_modal .fw_ui_toolbar .menu_button {
+    width: auto;
+    margin: 0;
+    padding: 4px 10px;
+    font-size: calc(var(--mainFontSize, 15px) * 0.85);
+    gap: 5px;
+}
+
+#fw_modal .fw_ui_toolbar .textarea_compact {
     flex: 1;
-    height: 26px;
-    padding: 0 8px;
-    border-radius: 6px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.24));
-    background: transparent;
-    color: inherit;
-    font-size: 12px;
+    min-width: 120px;
+    margin: 0;
+    height: 30px;
+    min-height: 30px;
+    resize: none;
+    overflow: hidden;
+    padding: 4px 8px;
+    line-height: 20px;
+}
+
+#fw_modal .fw_ui_grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    align-items: start;
+}
+
+#fw_modal .fw_ui_card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.22));
+    background: rgba(128, 128, 128, 0.04);
+}
+
+#fw_modal .fw_ui_card h4 {
+    margin: 0;
+    font-size: calc(var(--mainFontSize, 15px) * 0.95);
     display: flex;
     align-items: center;
-    opacity: 0.72;
+    justify-content: space-between;
 }
 
-#fw_modal .fw_mock_btn {
-    height: 26px;
-    padding: 0 10px;
-    border-radius: 6px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.26));
-    background: rgba(128, 128, 128, 0.12);
-    color: inherit;
-    font-size: 11.5px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    white-space: nowrap;
+#fw_modal .fw_ui_hint {
+    font-size: calc(var(--mainFontSize, 15px) * 0.78);
+    opacity: 0.7;
+    line-height: 1.45;
+}
+
+#fw_modal .fw_ui_field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+#fw_modal .fw_ui_field label {
+    font-size: calc(var(--mainFontSize, 15px) * 0.84);
+    opacity: 0.85;
+}
+
+#fw_modal .fw_ui_field .text_pole {
+    margin: 0;
+    width: 100%;
+    height: 30px;
+    padding: 0 8px;
+}
+
+#fw_modal .fw_ui_checks {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#fw_modal .fw_ui_checks .checkbox_label {
+    margin: 0;
+    font-size: calc(var(--mainFontSize, 15px) * 0.88);
 }
 
 /* Preview Action Footer (Status + Apply / Reset) */
@@ -721,11 +707,10 @@
     gap: 3px;
 }
 
-/* Pre-generated SVG Specimen via CSS Mask (inherits theme text color) */
 #fw_modal .fw_specimen_svg {
     height: 26px;
     width: 100%;
-    max-width: 310px;
+    max-width: 340px;
     background-color: var(--SmartThemeBodyColor, currentColor);
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
@@ -739,7 +724,7 @@
 #fw_modal .fw_specimen_svg.fw_svg_pending {
     opacity: 0.14;
     border-radius: 4px;
-    width: 180px;
+    width: 190px;
     height: 18px;
     margin: 4px 0;
 }
@@ -833,6 +818,7 @@
 
 /* ============================================================================
  * Mobile Optimization (<= 768px)
+ * Natural responsive reflow, no desktop downscaling.
  * ============================================================================ */
 @media (max-width: 768px) {
     #fw_modal_backdrop {
@@ -852,26 +838,17 @@
     }
 
     #fw_modal .fw_tab_current {
-        max-width: 72px;
+        max-width: 76px;
     }
 
     #fw_modal .fw_preview_section {
-        flex: 0 0 38%;
-        min-height: 195px;
-        max-height: 44%;
+        flex: 0 0 40%;
+        min-height: 210px;
+        max-height: 45%;
     }
 
-    #fw_modal .fw_preview_viewport {
-        padding: 10px 12px 8px;
-    }
-
-    #fw_modal .fw_mock_prose {
-        font-size: 13.5px;
-        line-height: 1.65;
-    }
-
-    #fw_modal .fw_mock_ui_scene {
-        grid-template-columns: 112px 1fr;
+    #fw_modal .fw_ui_grid {
+        grid-template-columns: 1fr;
     }
 
     #fw_modal .fw_preview_bar {

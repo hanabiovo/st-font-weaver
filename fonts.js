@@ -1,5 +1,4 @@
-// Auto-curated built-in font catalog for Font Weaver (织布鸟字体)
-// All ZeoSeven entries verified for HTTP 200, real font-family, and 100% glyph coverage of "闵玧其田柾国".
+// Curated built-in font catalog for Font Weaver (织布鸟字体)
 // Total built-in fonts: 146 (143 ZeoSeven + 3 local)
 
 export const BUILTIN_FONTS = [
