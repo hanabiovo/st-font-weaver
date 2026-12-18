@@ -325,13 +325,13 @@
     opacity: 0.58;
 }
 
-/* Sample Status Bar inside Chat Preview (demonstrates font protection vs force override) */
+/* Sample Status Bar inside Chat Preview (explicit Sarasa Gothic SC to demonstrate protection vs force override) */
 #fw_modal .fw_preview_chat_wrap .sample-status {
     margin-top: 12px;
     border-radius: 8px;
     border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.28));
     background: rgba(128, 128, 128, 0.06);
-    font-family: var(--mainFontFamily, "PingFang SC", "Microsoft YaHei", sans-serif);
+    font-family: "Sarasa Gothic SC", sans-serif;
     font-size: calc(var(--mainFontSize, 15px) * 0.84);
     line-height: 1.55;
     overflow: hidden;

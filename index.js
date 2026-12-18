@@ -1205,6 +1205,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
 
         syncAdderVisibility();
         renderModalAll();
+        ensureFontCssLoaded(getFontById('zs_161'));
         applyPreviewTrialFont();
     }
 
