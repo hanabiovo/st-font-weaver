@@ -1,5 +1,5 @@
 // Curated built-in font catalog for Font Weaver (织布鸟字体)
-// Total built-in fonts: 146 (143 ZeoSeven + 3 local)
+// Total built-in fonts: 144 (141 ZeoSeven + 3 local)
 
 export const BUILTIN_FONTS = [
   {
@@ -2466,26 +2466,6 @@ export const BUILTIN_FONTS = [
     "featured": false
   },
   {
-    "id": "zs_895",
-    "name": "隙间黑体",
-    "family": "Sukima Gothic Regular",
-    "fallback": "sans-serif",
-    "category": "sans",
-    "group": "A",
-    "styles": [
-      "无衬线"
-    ],
-    "authors": [
-      "oppekebekkanko"
-    ],
-    "weights": 1,
-    "variable": false,
-    "source": "zeoseven",
-    "zeosevenId": "895",
-    "cssUrl": "https://fontsapi.zeoseven.com/895/main/result.css",
-    "featured": false
-  },
-  {
     "id": "zs_994",
     "name": "LXGW Bright Code",
     "family": "LXGW Bright Code",
@@ -2766,26 +2746,6 @@ export const BUILTIN_FONTS = [
     "source": "zeoseven",
     "zeosevenId": "36",
     "cssUrl": "https://fontsapi.zeoseven.com/36/main/result.css",
-    "featured": false
-  },
-  {
-    "id": "zs_483",
-    "name": "花园圆体",
-    "family": "HZMaruGothic",
-    "fallback": "sans-serif",
-    "category": "rounded",
-    "group": "B",
-    "styles": [
-      "圆体"
-    ],
-    "authors": [
-      "y-iijima"
-    ],
-    "weights": 1,
-    "variable": false,
-    "source": "zeoseven",
-    "zeosevenId": "483",
-    "cssUrl": "https://fontsapi.zeoseven.com/483/main/result.css",
     "featured": false
   },
   {

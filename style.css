@@ -325,6 +325,79 @@
     opacity: 0.58;
 }
 
+/* Sample Status Bar inside Chat Preview (demonstrates font protection vs force override) */
+#fw_modal .fw_preview_chat_wrap .sample-status {
+    margin-top: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.28));
+    background: rgba(128, 128, 128, 0.06);
+    font-family: var(--mainFontFamily, "PingFang SC", "Microsoft YaHei", sans-serif);
+    font-size: calc(var(--mainFontSize, 15px) * 0.84);
+    line-height: 1.55;
+    overflow: hidden;
+}
+
+#fw_modal .fw_preview_chat_wrap .sample-status > summary {
+    padding: 7px 11px;
+    font-weight: 600;
+    font-size: 0.9em;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.18));
+    background: rgba(128, 128, 128, 0.06);
+    list-style: none;
+    opacity: 0.9;
+}
+
+#fw_modal .fw_preview_chat_wrap .sample-status .status-content {
+    padding: 9px 11px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#fw_modal .fw_preview_chat_wrap .sample-status .status-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.88em;
+    opacity: 0.72;
+}
+
+#fw_modal .fw_preview_chat_wrap .sample-status .status-location {
+    font-weight: 600;
+    opacity: 0.92;
+}
+
+#fw_modal .fw_preview_chat_wrap .sample-status .status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9em;
+}
+
+#fw_modal .fw_preview_chat_wrap .sample-status .status-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.2);
+    overflow: hidden;
+}
+
+#fw_modal .fw_preview_chat_wrap .sample-status .status-progress {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+#fw_modal .fw_preview_chat_wrap .sample-status .status-thought {
+    padding-top: 6px;
+    border-top: 1px dashed var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.22));
+    font-size: 0.9em;
+    opacity: 0.84;
+}
+
 /* Native UI Replica Container (mirrors SillyTavern User Settings / API panel) */
 #fw_modal .fw_preview_ui_wrap {
     width: 100%;
@@ -529,6 +602,8 @@
 #fw_modal .fw_selector_section {
     flex: 1;
     min-height: 0;
+    min-width: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     padding: 10px 14px 10px;
@@ -570,16 +645,30 @@
 /* Horizontal Scrollable Category Strip */
 #fw_modal .fw_cat_strip {
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 5px;
+    width: 100%;
     overflow-x: auto;
-    scrollbar-width: none;
+    overflow-y: hidden;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
     flex-shrink: 0;
-    padding-bottom: 1px;
+    padding: 0 2px 4px;
 }
 
 #fw_modal .fw_cat_strip::-webkit-scrollbar {
-    display: none;
+    height: 3px;
+}
+
+#fw_modal .fw_cat_strip::-webkit-scrollbar-thumb {
+    background: var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.35));
+    border-radius: 999px;
+}
+
+#fw_modal .fw_cat_strip::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 #fw_modal .fw_cat_pill {

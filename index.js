@@ -12,22 +12,7 @@ import { BUILTIN_FONTS } from './fonts.js';
     const MODAL_BACKDROP_ID = 'fw_modal_backdrop';
     const SPECIMEN_TEXT = '织布鸟用草叶丈量风的形状。';
     const SPECIMEN_BASE_URL = new URL('./specimens/', import.meta.url).href;
-
-    const AVATAR_AI_SVG = 'data:image/svg+xml,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-        + '<rect width="64" height="64" fill="#3a4a5e"/>'
-        + '<circle cx="32" cy="24" r="11" fill="#dbe6f3" opacity="0.9"/>'
-        + '<path d="M14 54c2-11 10-16 18-16s16 5 18 16" fill="#dbe6f3" opacity="0.85"/>'
-        + '</svg>',
-    );
-
-    const AVATAR_USER_SVG = 'data:image/svg+xml,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-        + '<rect width="64" height="64" fill="#52463c"/>'
-        + '<circle cx="32" cy="24" r="11" fill="#f1e4d4" opacity="0.9"/>'
-        + '<path d="M14 54c2-11 10-16 18-16s16 5 18 16" fill="#f1e4d4" opacity="0.85"/>'
-        + '</svg>',
-    );
+    const WEAVER_AVATAR_URL = new URL('./assets/weaver-avatar.jpg', import.meta.url).href;
 
     const CATEGORIES = [
         { key: 'all', label: '全部' },
@@ -602,18 +587,17 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
     function buildStaticChatReplicaHtml() {
         return `
             <div class="fw_preview_chat_wrap fw_preview_static_inner" id="fw_preview_chat_wrap">
-                <!-- Message #0: AI Character -->
-                <div class="mes" mesid="0" ch_name="沈砚" is_user="false" is_system="false">
+                <div class="mes" mesid="0" ch_name="织布鸟" is_user="false" is_system="false">
                     <div class="mesAvatarWrapper">
-                        <div class="avatar"><img src="${AVATAR_AI_SVG}" alt="沈砚" /></div>
+                        <div class="avatar"><img src="${WEAVER_AVATAR_URL}" alt="织布鸟" /></div>
                         <div class="mesIDDisplay">#0</div>
                     </div>
                     <div class="mes_block">
                         <div class="ch_name flex-container justifySpaceBetween">
                             <div class="flex-container flex1 alignitemscenter">
                                 <div class="flex-container alignItemsBaseline">
-                                    <span class="name_text">沈砚</span>
-                                    <small class="timestamp">19:42</small>
+                                    <span class="name_text">织布鸟</span>
+                                    <small class="timestamp">16:32</small>
                                 </div>
                             </div>
                             <div class="mes_buttons">
@@ -622,59 +606,38 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
                             </div>
                         </div>
                         <div class="mes_text">
-                            <p>暮色顺着百叶窗的缝隙漫进书房，木桌上的旧黄铜台灯刚刚亮起，昏黄的光晕把一摞未拆封的信笺衬得格外安静。<em>雨声落在石阶上，疏疏密密，像是谁在廊下放慢了脚步。</em></p>
-                            <p>他没有抬头，只用指背轻轻压住被风掀起的书页边角，声音平缓得近乎漫不经心：<q>“你要找的那册旧历，我昨晚已经放在窗台左手边了。纸页脆得很，<strong>翻的时候慢一点</strong>，别把夹在里头的干叶弄碎了。”</q></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Message #1: User -->
-                <div class="mes" mesid="1" ch_name="你" is_user="true" is_system="false">
-                    <div class="mesAvatarWrapper">
-                        <div class="avatar"><img src="${AVATAR_USER_SVG}" alt="你" /></div>
-                        <div class="mesIDDisplay">#1</div>
-                    </div>
-                    <div class="mes_block">
-                        <div class="ch_name flex-container justifySpaceBetween">
-                            <div class="flex-container flex1 alignitemscenter">
-                                <div class="flex-container alignItemsBaseline">
-                                    <span class="name_text">你</span>
-                                    <small class="timestamp">19:43</small>
+                            <p>织布鸟衔着一根比夏天更长的草茎，落在窗台上。它偏了偏脑袋，打量着你摊在桌上的那本书。</p>
+                            <p><q>“你们人类真奇怪。把树砍倒，做成纸，再在纸上写满关于森林的诗。”</q></p>
+                            <p><em>它似乎对自己的发现颇为满意，蓬松的胸脯微微挺了起来。</em></p>
+                            <p>窗外第三根横枝上悬着一座尚未完工的巢。织布鸟扑棱着翅膀飞了回去，将草茎穿过细密的经纬，时而俯身，时而倒悬，像一枚轻巧的梭子。</p>
+                            <p><q>“至于我嘛，我在给风留一扇门。”</q></p>
+                            <p>它用喙牵紧最后一道松散的纤维。</p>
+                            <p><q>“太密了，夏天会很热；太疏了，雨水又会漏进来。<strong>一座好房子，应当知道什么时候让风进来。</strong>”</q></p>
+                            <p><em>说到这里，它意味深长地望了一眼你那扇紧闭的玻璃窗。</em></p>
+                            <p><q>“当然，这件事你们大概很难理解。”</q></p>
+                            <details class="sample-status" open>
+                                <summary>FIELD NOTES · 织布鸟观察手记</summary>
+                                <div class="status-content">
+                                    <div class="status-meta">
+                                        <span>六月十七日　16:35</span>
+                                        <span>晴　西南风 2 级</span>
+                                    </div>
+                                    <div class="status-location">
+                                        栖息地 · 窗外第三根横枝
+                                    </div>
+                                    <div class="status-row">
+                                        <span>筑巢进度</span>
+                                        <div class="status-track">
+                                            <div class="status-progress" style="width: 72%"></div>
+                                        </div>
+                                        <span>72%</span>
+                                    </div>
+                                    <div class="status-thought">
+                                        今日收集：细草茎 17 根，柔软的羽毛 2 枚。<br>
+                                        尚缺一根足够柔韧的长叶，以及一位懂得欣赏建筑的邻居。
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="mes_buttons">
-                                <div class="mes_button fa-solid fa-ellipsis"></div>
-                                <div class="mes_button fa-solid fa-pencil"></div>
-                            </div>
-                        </div>
-                        <div class="mes_text">
-                            <p>我走过去拾起那册泛黄的线装本，<em>封皮上还留着淡淡的松烟墨香</em>。<q>“你居然真的替我收着？我还以为去年搬离老城那会儿，这本册子早就丢在旧箱底了。”</q></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Message #2: AI Character -->
-                <div class="mes" mesid="2" ch_name="沈砚" is_user="false" is_system="false">
-                    <div class="mesAvatarWrapper">
-                        <div class="avatar"><img src="${AVATAR_AI_SVG}" alt="沈砚" /></div>
-                        <div class="mesIDDisplay">#2</div>
-                    </div>
-                    <div class="mes_block">
-                        <div class="ch_name flex-container justifySpaceBetween">
-                            <div class="flex-container flex1 alignitemscenter">
-                                <div class="flex-container alignItemsBaseline">
-                                    <span class="name_text">沈砚</span>
-                                    <small class="timestamp">19:44</small>
-                                </div>
-                            </div>
-                            <div class="mes_buttons">
-                                <div class="mes_button fa-solid fa-ellipsis"></div>
-                                <div class="mes_button fa-solid fa-pencil"></div>
-                            </div>
-                        </div>
-                        <div class="mes_text">
-                            <p>听到这句话，他终于搁下钢笔，抬眼望过来。窗外一道微弱的电光掠过檐角，映亮了他眼底一闪而过的笑意。</p>
-                            <p><q>“别人寄存在我这里的东西，我向来记账清楚。”</q>他将茶壶往桌心推了半寸，白瓷杯口升起一缕细细的水汽，<em>在灯光里缓缓散开</em>。<q>“况且第三十七页夹着你当年画的那张街巷草图——<strong>真要是弄丢了，我拿什么赔你？</strong>坐下来慢慢看吧，雨一时半会儿停不了。”</q></p>
+                            </details>
                         </div>
                     </div>
                 </div>
@@ -964,14 +927,23 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             renderSpecimenList();
         });
 
-        // Category strip
-        backdrop.querySelector('#fw_cat_bar')?.addEventListener('click', (e) => {
+        // Category strip (click + mouse wheel horizontal scroll)
+        const catBar = backdrop.querySelector('#fw_cat_bar');
+        catBar?.addEventListener('click', (e) => {
             const pill = e.target.closest('.fw_cat_pill');
             if (!pill) return;
             state.activeCategory = pill.dataset.cat;
             renderCategoryBar();
             renderSpecimenList();
+            const activePill = catBar.querySelector(`.fw_cat_pill[data-cat="${CSS.escape(state.activeCategory)}"]`);
+            activePill?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
         });
+        catBar?.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                catBar.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
 
         // Single-column specimen list click -> start trial in preview (preserves preview scroll!)
         const listEl = backdrop.querySelector('#fw_specimen_list');
