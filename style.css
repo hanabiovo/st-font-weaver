@@ -1,0 +1,685 @@
+/* ============================================================================
+ * Font Weaver (织布鸟字体) - Plugin UI Styles
+ * Strictly scoped to .fw_* / #fw_* to avoid polluting SillyTavern or frontends.
+ * ============================================================================ */
+
+/* Drawer controls inside Extensions Settings */
+#fw_settings_root .fw_drawer_body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px 4px 4px;
+}
+
+#fw_settings_root .fw_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#fw_settings_root .fw_toggle_label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    user-select: none;
+}
+
+#fw_settings_root .fw_slot_summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+#fw_settings_root .fw_slot_chip {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
+    background: var(--SmartThemeBlurTintColor, rgba(0, 0, 0, 0.22));
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+#fw_settings_root .fw_slot_chip:hover {
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+#fw_settings_root .fw_slot_chip_title {
+    font-size: 11px;
+    opacity: 0.72;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#fw_settings_root .fw_slot_chip_val {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#fw_settings_root .fw_mode_group,
+#fw_modal .fw_mode_group {
+    display: inline-flex;
+    border-radius: 7px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.18);
+}
+
+#fw_settings_root .fw_mode_btn,
+#fw_modal .fw_mode_btn {
+    border: none;
+    background: transparent;
+    color: var(--SmartThemeBodyColor, #eaeaea);
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+#fw_settings_root .fw_mode_btn:hover,
+#fw_modal .fw_mode_btn:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+#fw_settings_root .fw_mode_btn.fw_active,
+#fw_modal .fw_mode_btn.fw_active {
+    opacity: 1;
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    color: #fff;
+    font-weight: 600;
+}
+
+#fw_settings_root .fw_action_row {
+    display: flex;
+    gap: 8px;
+}
+
+#fw_settings_root .fw_btn_primary,
+#fw_modal .fw_btn_primary {
+    flex: 1;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--SmartThemeQuoteColor, #e18a24);
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: filter 0.15s ease;
+}
+
+#fw_settings_root .fw_btn_primary:hover,
+#fw_modal .fw_btn_primary:hover {
+    filter: brightness(1.08);
+}
+
+#fw_settings_root .fw_btn_ghost,
+#fw_modal .fw_btn_ghost {
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+    background: transparent;
+    color: var(--SmartThemeBodyColor, #eaeaea);
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#fw_settings_root .fw_btn_ghost:hover,
+#fw_modal .fw_btn_ghost:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* ============================================================================
+ * Modal Overlay & Shell
+ * ============================================================================ */
+#fw_modal_backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20050;
+    background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+#fw_modal_backdrop.fw_hidden {
+    display: none;
+}
+
+#fw_modal {
+    width: min(980px, 96vw);
+    height: min(760px, 90vh);
+    background: var(--SmartThemeBlurTintColor, #1c1d22);
+    color: var(--SmartThemeBodyColor, #eaeaea);
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+#fw_modal * {
+    box-sizing: border-box;
+}
+
+/* Modal Header */
+#fw_modal .fw_modal_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+#fw_modal .fw_modal_title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+#fw_modal .fw_modal_title_sub {
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.65;
+}
+
+#fw_modal .fw_slot_tabs {
+    display: inline-flex;
+    gap: 6px;
+    padding: 3px;
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
+}
+
+#fw_modal .fw_slot_tab {
+    border: none;
+    background: transparent;
+    color: var(--SmartThemeBodyColor, #eaeaea);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    opacity: 0.75;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#fw_modal .fw_slot_tab.fw_active {
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    color: #fff;
+    opacity: 1;
+    font-weight: 600;
+}
+
+#fw_modal .fw_close_btn {
+    border: none;
+    background: transparent;
+    color: var(--SmartThemeBodyColor, #eaeaea);
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    cursor: pointer;
+    opacity: 0.75;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#fw_modal .fw_close_btn:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Modal Main Split Body */
+#fw_modal .fw_modal_body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    overflow: hidden;
+}
+
+/* Left Column: Template Preview Stage */
+#fw_modal .fw_preview_col {
+    border-right: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.14);
+}
+
+#fw_modal .fw_section_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+#fw_modal .fw_preview_status {
+    font-size: 11px;
+    opacity: 0.72;
+    font-weight: 400;
+}
+
+/* Mock SillyTavern Preview Stage */
+#fw_modal .fw_preview_stage {
+    border-radius: 10px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
+    background: rgba(15, 16, 20, 0.55);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+#fw_modal .fw_mock_ui_bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.1));
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 12px;
+}
+
+#fw_modal .fw_mock_ui_left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#fw_modal .fw_mock_ui_btn {
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    font-size: 11px;
+}
+
+#fw_modal .fw_mock_mes {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#fw_modal .fw_mock_mes_name {
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.85;
+}
+
+#fw_modal .fw_mock_mes_text {
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+#fw_modal .fw_mock_mes_text p {
+    margin: 0 0 8px;
+}
+
+#fw_modal .fw_mock_mes_text blockquote {
+    margin: 0 0 8px;
+    padding: 4px 10px;
+    border-left: 3px solid var(--SmartThemeQuoteColor, #e18a24);
+    opacity: 0.88;
+    font-size: 13px;
+}
+
+/* Mock embedded status bar inside chat message */
+#fw_modal .fw_mock_statusbar {
+    margin: 6px 0;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(120, 170, 255, 0.35);
+    background: rgba(45, 70, 115, 0.22);
+    font-size: 12px;
+    line-height: 1.5;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+#fw_modal .fw_mock_statusbar_title {
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: #9ec5ff;
+    margin-bottom: 3px;
+}
+
+/* Mock plain div component without explicit font-family */
+#fw_modal .fw_mock_plain_card {
+    margin: 4px 0 6px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+#fw_modal .fw_mock_code {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.35);
+    font-family: var(--monoFontFamily, ui-monospace, SFMono-Regular, Consolas, monospace);
+    font-size: 12px;
+}
+
+#fw_modal .fw_protection_box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 9px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
+    background: rgba(255, 255, 255, 0.03);
+}
+
+#fw_modal .fw_mode_hint {
+    font-size: 11px;
+    line-height: 1.5;
+    opacity: 0.72;
+}
+
+#fw_modal .fw_preview_footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#fw_modal .fw_preview_selected_meta {
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.1));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#fw_modal .fw_preview_selected_name {
+    font-weight: 700;
+}
+
+#fw_modal .fw_preview_selected_sub {
+    font-size: 11px;
+    opacity: 0.7;
+    word-break: break-all;
+}
+
+#fw_modal .fw_apply_bar {
+    display: flex;
+    gap: 8px;
+}
+
+/* Right Column: Font Library & Custom Adder */
+#fw_modal .fw_library_col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 12px 14px;
+    gap: 10px;
+}
+
+#fw_modal .fw_toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#fw_modal .fw_search_input {
+    flex: 1;
+    min-width: 160px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+    background: rgba(0, 0, 0, 0.25);
+    color: var(--SmartThemeBodyColor, #eaeaea);
+    font-size: 13px;
+}
+
+#fw_modal .fw_cat_bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+#fw_modal .fw_cat_pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+    background: transparent;
+    color: var(--SmartThemeBodyColor, #eaeaea);
+    font-size: 12px;
+    cursor: pointer;
+    opacity: 0.78;
+}
+
+#fw_modal .fw_cat_pill:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+#fw_modal .fw_cat_pill.fw_active {
+    opacity: 1;
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    color: #fff;
+    font-weight: 600;
+}
+
+/* Custom Font Adder Drawer */
+#fw_modal .fw_adder_panel {
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+    background: rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#fw_modal .fw_adder_panel.fw_hidden {
+    display: none;
+}
+
+#fw_modal .fw_adder_grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+#fw_modal .fw_input {
+    width: 100%;
+    padding: 6px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--SmartThemeBodyColor, #eaeaea);
+    font-size: 12px;
+}
+
+#fw_modal .fw_adder_hint {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+#fw_modal .fw_adder_hint.fw_ok {
+    color: #6ee7b7;
+    opacity: 1;
+}
+
+#fw_modal .fw_adder_hint.fw_err {
+    color: #fca5a5;
+    opacity: 1;
+}
+
+/* Font Card Grid */
+#fw_modal .fw_card_grid {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    align-content: start;
+    padding-right: 2px;
+}
+
+#fw_modal .fw_font_card {
+    padding: 10px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    position: relative;
+}
+
+#fw_modal .fw_font_card:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+#fw_modal .fw_font_card.fw_selected {
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    background: rgba(225, 138, 36, 0.12);
+}
+
+#fw_modal .fw_card_top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+#fw_modal .fw_card_name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+#fw_modal .fw_card_desc {
+    font-size: 11px;
+    opacity: 0.72;
+    line-height: 1.4;
+}
+
+#fw_modal .fw_card_badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: auto;
+}
+
+#fw_modal .fw_badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    opacity: 0.85;
+}
+
+#fw_modal .fw_badge_ui {
+    background: rgba(96, 165, 250, 0.25);
+    color: #bfdbfe;
+    opacity: 1;
+}
+
+#fw_modal .fw_badge_chat {
+    background: rgba(52, 211, 153, 0.25);
+    color: #a7f3d0;
+    opacity: 1;
+}
+
+#fw_modal .fw_del_btn {
+    border: none;
+    background: transparent;
+    color: #fca5a5;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    opacity: 0.7;
+    font-size: 11px;
+}
+
+#fw_modal .fw_del_btn:hover {
+    opacity: 1;
+    background: rgba(248, 113, 113, 0.18);
+}
+
+#fw_modal .fw_empty_state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 28px 12px;
+    opacity: 0.65;
+    font-size: 13px;
+}
+
+/* Responsive fallback for mobile / narrow screens */
+@media (max-width: 780px) {
+    #fw_modal {
+        width: 96vw;
+        height: 92vh;
+    }
+
+    #fw_modal .fw_modal_body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        overflow-y: auto;
+    }
+
+    #fw_modal .fw_preview_col {
+        border-right: none;
+        border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
+        overflow-y: visible;
+    }
+
+    #fw_modal .fw_adder_grid {
+        grid-template-columns: 1fr;
+    }
+}
