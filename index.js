@@ -10,8 +10,8 @@ import { BUILTIN_FONTS } from './fonts.js';
     const DRAWER_ROOT_ID = 'fw_settings_root';
     const WAND_BTN_ID = 'fw_wand_btn';
     const MODAL_BACKDROP_ID = 'fw_modal_backdrop';
-
-    const DEFAULT_SAMPLE_TEXT = '窗外细雨未停，檐下铜铃轻轻晃了一声。闵玧其田柾国——落霞与孤鹜齐飞，The quick brown fox 0123456789。';
+    const SPECIMEN_TEXT = '清风明月，闵玧其田柾国';
+    const SPECIMEN_BASE_URL = new URL('./specimens/', import.meta.url).href;
 
     const CATEGORIES = [
         { key: 'all', label: '全部' },
@@ -26,36 +26,22 @@ import { BUILTIN_FONTS } from './fonts.js';
     ];
 
     const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.label]));
-
     const MODE_SUMMARY_LINE = '保护：不碰状态栏 · 自然：优先状态栏自带字体 · 覆盖：全部强换（保留图标与代码）';
 
     const CHAT_MODES = {
-        strict: {
-            label: '保护模式',
-            shortDesc: MODE_SUMMARY_LINE,
-            detail: '只替换正文段落，状态栏和内嵌组件完全保持原样。',
-        },
-        gentle: {
-            label: '自然模式',
-            shortDesc: MODE_SUMMARY_LINE,
-            detail: '正文区域统一换字；若状态栏自己指定了字体，优先保留状态栏字体。',
-        },
-        force: {
-            label: '覆盖模式',
-            shortDesc: MODE_SUMMARY_LINE,
-            detail: '强制统一正文与状态栏字体，仅保护图标与代码块不被破坏。',
-        },
+        strict: { label: '保护模式', shortDesc: MODE_SUMMARY_LINE },
+        gentle: { label: '自然模式', shortDesc: MODE_SUMMARY_LINE },
+        force: { label: '覆盖模式', shortDesc: MODE_SUMMARY_LINE },
     };
 
     const DEFAULT_SETTINGS = {
-        version: 2,
+        version: 3,
         enabled: true,
         uiFontId: '',
         chatFontId: '',
         chatMode: 'strict', // 'strict' (保护模式) | 'gentle' (自然模式) | 'force' (覆盖模式)
         favorites: [],
         customFonts: [],
-        sampleText: DEFAULT_SAMPLE_TEXT,
     };
 
     const state = {
@@ -65,15 +51,13 @@ import { BUILTIN_FONTS } from './fonts.js';
         activeCategory: 'all',
         onlyFavorites: false,
         searchQuery: '',
-        previewUiId: '',
-        previewChatId: '',
-        previewChatMode: 'strict',
+        trialUiId: '',
+        trialChatId: '',
         adderOpen: false,
         adderMode: 'zeoseven', // 'zeoseven' | 'local'
-        sampleEditing: false,
-        mobileCompactPreview: true,
         filteredIds: [],
         loadedCssUrls: new Set(),
+        svgObserver: null,
     };
 
     function cloneDefaults() {
@@ -85,7 +69,6 @@ import { BUILTIN_FONTS } from './fonts.js';
             chatMode: DEFAULT_SETTINGS.chatMode,
             favorites: [],
             customFonts: [],
-            sampleText: DEFAULT_SAMPLE_TEXT,
         };
     }
 
@@ -124,21 +107,27 @@ import { BUILTIN_FONTS } from './fonts.js';
         return getAllFonts().find((f) => f.id === id) || null;
     }
 
-    function isFavorite(fontId) {
-        return state.settings.favorites.includes(fontId);
+    function getActiveSlotSavedId() {
+        return state.activeSlot === 'ui' ? state.settings.uiFontId : state.settings.chatFontId;
+    }
+
+    function getActiveSlotTrialId() {
+        return state.activeSlot === 'ui' ? state.trialUiId : state.trialChatId;
+    }
+
+    function setActiveSlotTrialId(fontId) {
+        if (state.activeSlot === 'ui') state.trialUiId = fontId;
+        else state.trialChatId = fontId;
     }
 
     function toggleFavorite(fontId) {
         if (!fontId) return;
         const idx = state.settings.favorites.indexOf(fontId);
-        if (idx >= 0) {
-            state.settings.favorites.splice(idx, 1);
-        } else {
-            state.settings.favorites.unshift(fontId);
-        }
+        if (idx >= 0) state.settings.favorites.splice(idx, 1);
+        else state.settings.favorites.unshift(fontId);
         saveSettings();
         syncDrawerSelects();
-        renderModalState();
+        renderSpecimenList();
     }
 
     // =========================================================================
@@ -159,9 +148,6 @@ import { BUILTIN_FONTS } from './fonts.js';
         merged.customFonts = Array.isArray(raw.customFonts)
             ? raw.customFonts.filter((f) => f && typeof f.id === 'string' && typeof f.family === 'string')
             : [];
-        merged.sampleText = typeof raw.sampleText === 'string' && raw.sampleText.trim()
-            ? raw.sampleText.trim()
-            : DEFAULT_SAMPLE_TEXT;
         return merged;
     }
 
@@ -196,7 +182,7 @@ import { BUILTIN_FONTS } from './fonts.js';
     }
 
     // =========================================================================
-    // Single <style> Injection Engine & On-Demand Font CSS Loader
+    // Single <style> Injection Engine & On-Demand Online Font Loader
     // =========================================================================
 
     function ensureFontCssLoaded(font) {
@@ -249,7 +235,6 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
     font-family: ${chatStack};
 }`;
         }
-        // 'strict' (保护模式): zero-specificity prose-only targeting
         return `
 :where(${scopeSelector} > p, ${scopeSelector} > blockquote, ${scopeSelector} > ul, ${scopeSelector} > ol, ${scopeSelector} > h1, ${scopeSelector} > h2, ${scopeSelector} > h3, ${scopeSelector} > h4, ${scopeSelector} > q) {
     font-family: ${chatStack};
@@ -270,7 +255,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
 :root {
     --mainFontFamily: ${uiStack};
 }
-:where(body, button, input, select, textarea, .list-group-item, .drawer-content, .menu_button):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands):not([class*="fa-"]):not(.mes_text):not(.mes_text *):not(code):not(pre):not(.hljs):not(#fw_modal .fw_preview_stage):not(#fw_modal .fw_preview_stage *) {
+:where(body, button, input, select, textarea, .list-group-item, .drawer-content, .menu_button):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands):not([class*="fa-"]):not(.mes_text):not(.mes_text *):not(code):not(pre):not(.hljs):not(#fw_modal .fw_preview_viewport):not(#fw_modal .fw_preview_viewport *) {
     font-family: ${uiStack};
 }`);
         }
@@ -297,47 +282,38 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         styleEl.textContent = buildGlobalCss();
     }
 
-    async function applyPreviewStageFonts() {
+    async function applyPreviewTrialFont() {
         const styleEl = getOrCreateStyleEl(PREVIEW_STYLE_ID);
         if (!state.modalOpen) {
             styleEl.textContent = '';
             return;
         }
 
-        const statusEl = document.getElementById('fw_preview_status');
-        const uiFont = getFontById(state.previewUiId);
-        const chatFont = getFontById(state.previewChatId);
+        const loadingEl = document.getElementById('fw_preview_loading');
+        const font = getFontById(getActiveSlotTrialId());
 
-        if (statusEl) {
-            statusEl.textContent = (uiFont?.cssUrl || chatFont?.cssUrl) ? '加载预览...' : '预览就绪';
+        if (font?.cssUrl && !state.loadedCssUrls.has(font.cssUrl)) {
+            if (loadingEl) loadingEl.textContent = '载入中...';
+            const ok = await ensureFontCssLoaded(font);
+            if (loadingEl) loadingEl.textContent = ok ? '' : '加载失败';
+        } else if (loadingEl) {
+            loadingEl.textContent = '';
         }
 
-        const results = await Promise.all([
-            ensureFontCssLoaded(uiFont),
-            ensureFontCssLoaded(chatFont),
-        ]);
-
-        const uiStack = sanitizeFontFamily(uiFont);
+        const chatFont = getFontById(state.trialChatId);
+        const uiFont = getFontById(state.trialUiId);
         const chatStack = sanitizeFontFamily(chatFont);
+        const uiStack = sanitizeFontFamily(uiFont);
+
         const chunks = [];
-
-        if (uiStack) {
-            chunks.push(`#fw_modal .fw_preview_stage .fw_mock_ui,
-#fw_modal .fw_preview_stage .fw_mock_ui button,
-#fw_modal .fw_preview_stage .fw_mock_name {
-    font-family: ${uiStack};
-}`);
-        }
-
         if (chatStack) {
-            chunks.push(buildChatRules('#fw_modal .fw_mock_mes_text', chatStack, state.previewChatMode));
+            chunks.push(`#fw_modal .fw_mock_prose, #fw_modal .fw_mock_prose p { font-family: ${chatStack}; }`);
+        }
+        if (uiStack) {
+            chunks.push(`#fw_modal .fw_mock_ui_scene, #fw_modal .fw_mock_ui_scene button, #fw_modal .fw_mock_ui_scene input { font-family: ${uiStack}; }`);
         }
 
         styleEl.textContent = chunks.join('\n');
-
-        if (statusEl) {
-            statusEl.textContent = results.some((ok) => !ok) ? '加载失败，请检查网络' : '预览已同步';
-        }
     }
 
     // =========================================================================
@@ -395,7 +371,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
     }
 
     // =========================================================================
-    // Entry 1: Extensions Settings Drawer (Collapsed by default)
+    // Entry 1: Extensions Settings Drawer (Collapsed by default, feather icon)
     // =========================================================================
 
     function buildSelectOptionsHtml(selectedId) {
@@ -403,9 +379,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         const favIds = new Set(state.settings.favorites);
         const favFonts = all.filter((f) => favIds.has(f.id));
 
-        const parts = [
-            `<option value="" ${!selectedId ? 'selected' : ''}>酒馆默认</option>`,
-        ];
+        const parts = [`<option value="" ${!selectedId ? 'selected' : ''}>酒馆默认</option>`];
 
         if (favFonts.length) {
             parts.push('<optgroup label="★ 已收藏">');
@@ -415,8 +389,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             parts.push('</optgroup>');
         }
 
-        const groups = CATEGORIES.filter((c) => c.key !== 'all');
-        for (const cat of groups) {
+        for (const cat of CATEGORIES.filter((c) => c.key !== 'all')) {
             const items = all.filter((f) => (cat.key === 'custom' ? f.isCustom : !f.isCustom && f.category === cat.key));
             if (!items.length) continue;
             parts.push(`<optgroup label="${escapeHtml(cat.label)}">`);
@@ -441,7 +414,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             root.innerHTML = `
                 <div class="inline-drawer">
                     <div class="inline-drawer-toggle inline-drawer-header">
-                        <b>织布鸟字体 (Font Weaver)</b>
+                        <b><i class="fa-solid fa-feather-pointed"></i> 织布鸟字体 (Font Weaver)</b>
                         <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
                     </div>
                     <div class="inline-drawer-content">
@@ -535,7 +508,6 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             const mode = btn.dataset.mode;
             if (!CHAT_MODES[mode]) return;
             state.settings.chatMode = mode;
-            state.previewChatMode = mode;
             saveSettings();
             applyGlobalFonts();
             syncDrawerState();
@@ -588,7 +560,6 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             <span>织布鸟字体</span>
         `;
         btn.addEventListener('click', () => {
-            // Close the magic wand popover if open
             const wandTrigger = document.getElementById('extensionsMenuButton');
             if (menu.style.display !== 'none' && wandTrigger) {
                 wandTrigger.click();
@@ -600,8 +571,31 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
     }
 
     // =========================================================================
-    // Main Panel Modal (Minimalist Native UI + Template Preview + Font Shelf)
+    // Main Panel Modal (3-Section Vertical Typography Picker)
     // =========================================================================
+
+    function ensureSvgObserver() {
+        if (state.svgObserver) return state.svgObserver;
+        const rootEl = document.getElementById('fw_specimen_list');
+        state.svgObserver = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+                    const el = entry.target;
+                    const svgUrl = el.dataset.svgUrl;
+                    if (svgUrl) {
+                        el.style.webkitMaskImage = `url("${svgUrl}")`;
+                        el.style.maskImage = `url("${svgUrl}")`;
+                        el.classList.remove('fw_svg_pending');
+                        delete el.dataset.svgUrl;
+                    }
+                    state.svgObserver.unobserve(el);
+                }
+            },
+            { root: rootEl, rootMargin: '120px 0px' },
+        );
+        return state.svgObserver;
+    }
 
     function ensureModalDom() {
         let backdrop = document.getElementById(MODAL_BACKDROP_ID);
@@ -611,168 +605,151 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         backdrop.id = MODAL_BACKDROP_ID;
         backdrop.className = 'fw_hidden';
         backdrop.innerHTML = `
-            <div id="fw_modal" role="dialog" aria-modal="true" aria-label="织布鸟字体库">
-                <!-- Minimalist Header -->
-                <div class="fw_header">
-                    <div class="fw_brand">
-                        <i class="fa-solid fa-feather-pointed"></i>
-                        <span>织布鸟字体</span>
-                    </div>
-
-                    <div class="fw_slot_switch" id="fw_slot_tabs">
-                        <button type="button" class="fw_slot_btn" data-slot="chat">
-                            <i class="fa-solid fa-pen-nib"></i>
-                            <span>聊天正文</span>
-                            <span class="fw_slot_btn_sub" id="fw_tab_chat_sub"></span>
-                        </button>
-                        <button type="button" class="fw_slot_btn" data-slot="ui">
-                            <i class="fa-solid fa-window-maximize"></i>
-                            <span>酒馆 UI</span>
-                            <span class="fw_slot_btn_sub" id="fw_tab_ui_sub"></span>
-                        </button>
-                    </div>
-
-                    <div class="fw_header_right">
-                        <button type="button" class="menu_button fw_icon_btn" id="fw_toggle_adder_btn">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>添加字体</span>
-                        </button>
-                        <button type="button" class="fw_close_btn" id="fw_close_modal_btn" title="关闭 (ESC)">
+            <div id="fw_modal" role="dialog" aria-modal="true" aria-label="织布鸟字体 (Font Weaver)">
+                <!-- Section 1: Top Header & Two Target Tabs -->
+                <div class="fw_top">
+                    <div class="fw_title_bar">
+                        <div class="fw_brand">
+                            <i class="fa-solid fa-feather-pointed"></i>
+                            <span>织布鸟字体 (Font Weaver)</span>
+                        </div>
+                        <button type="button" class="fw_close_btn" id="fw_close_modal_btn" title="关闭并放弃试用 (ESC)">
                             <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="fw_target_tabs" id="fw_target_tabs">
+                        <button type="button" class="fw_target_tab" data-slot="chat">
+                            <span>聊天正文</span>
+                            <span class="fw_tab_current" id="fw_tab_chat_cur"></span>
+                        </button>
+                        <button type="button" class="fw_target_tab" data-slot="ui">
+                            <span>酒馆界面</span>
+                            <span class="fw_tab_current" id="fw_tab_ui_cur"></span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Main Split Body -->
-                <div class="fw_body">
-                    <!-- Left: Preview Stage -->
-                    <div class="fw_preview_col fw_mobile_compact" id="fw_preview_col">
-                        <div class="fw_preview_bar">
-                            <span class="fw_preview_title">
-                                <span>模板预览</span>
-                                <span id="fw_preview_status" style="font-weight:400;opacity:0.7;"></span>
-                            </span>
-                            <div class="fw_preview_bar_actions">
-                                <button type="button" class="fw_tiny_btn" id="fw_edit_sample_btn" title="自定义预览样句">
-                                    <i class="fa-solid fa-pen"></i> 样句
-                                </button>
-                                <button type="button" class="fw_tiny_btn fw_mobile_only" id="fw_mobile_expand_btn">
-                                    <i class="fa-solid fa-chevron-down"></i> 展开
-                                </button>
+                <!-- Section 2: Middle Reading / UI Preview Module (35%–45%) -->
+                <div class="fw_preview_section">
+                    <div class="fw_preview_viewport">
+                        <!-- Chat Prose Static Mock Template -->
+                        <div class="fw_mock_chat" id="fw_mock_chat">
+                            <div class="fw_mock_avatar" aria-hidden="true">
+                                <i class="fa-solid fa-feather-pointed"></i>
                             </div>
-                        </div>
-
-                        <div class="fw_sample_editor fw_hidden" id="fw_sample_editor">
-                            <input type="text" class="text_pole fw_sample_input" id="fw_sample_input" placeholder="输入想测试的预览文字（含生僻字/符号）" />
-                            <button type="button" class="fw_tiny_btn" id="fw_sample_reset_btn" title="恢复默认样句">默认</button>
-                        </div>
-
-                        <div class="fw_preview_stage">
-                            <div class="fw_mock_ui">
-                                <span class="fw_mock_ui_left">
-                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                    <span>酒馆原生 UI · 角色设置</span>
-                                </span>
-                                <button type="button" class="fw_mock_ui_pill">保存</button>
-                            </div>
-                            <div class="fw_mock_mes">
-                                <div class="fw_mock_name">Weaver</div>
-                                <div class="fw_mock_mes_text">
-                                    <p id="fw_sample_p"></p>
-                                    <blockquote>“字体应当像旧纸上的墨，安静地托住文字本身。”</blockquote>
-                                    <div class="fw_mock_statusbar">
-                                        <div class="fw_mock_statusbar_head"><i class="fa-solid fa-shield-halved"></i> 状态栏组件（自带独立字体）</div>
-                                        <div>地点：钟楼 · 心情：平静 · HP 96/100</div>
-                                    </div>
-                                    <div class="fw_mock_plain">普通内嵌组件（无独立字体声明）</div>
-                                    <p class="fw_mock_code_p">代码保护：<code class="fw_mock_code">const safe = true;</code> 与图标 <i class="fa-solid fa-star"></i></p>
+                            <div class="fw_mock_chat_body">
+                                <div class="fw_mock_chat_meta">
+                                    <span class="fw_mock_char_name">织布鸟</span>
+                                    <span class="fw_mock_time">14:32</span>
+                                </div>
+                                <div class="fw_mock_prose">
+                                    <p>窗外细雨未停，檐下铜铃轻轻晃了一声。她合上手里的旧笔记，<em>指尖还留着纸页微凉的触感</em>。</p>
+                                    <p><span class="fw_quote">“翻开这一页看看吧——<strong>闵玧其田柾国</strong>，连同标点与数字 2026，都应该落得刚刚好。”</span></p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="fw_protection_panel">
-                            <div class="fw_segmented" id="fw_modal_mode_group">
-                                <button type="button" class="fw_seg_btn" data-mode="strict">保护模式</button>
-                                <button type="button" class="fw_seg_btn" data-mode="gentle">自然模式</button>
-                                <button type="button" class="fw_seg_btn" data-mode="force">覆盖模式</button>
-                            </div>
-                            <div class="fw_mode_desc" id="fw_modal_mode_desc"></div>
-                        </div>
-
-                        <div class="fw_preview_footer">
-                            <div class="fw_selected_info">
-                                <div class="fw_selected_text">
-                                    <span class="fw_selected_name" id="fw_preview_meta_name">酒馆默认</span>
-                                    <span class="fw_selected_sub" id="fw_preview_meta_sub">点击右侧字体在模板试看</span>
+                        <!-- SillyTavern UI Static Mock Template -->
+                        <div class="fw_mock_ui_scene fw_hidden" id="fw_mock_ui_scene">
+                            <div class="fw_mock_sidebar">
+                                <div class="fw_mock_side_title">角色列表</div>
+                                <div class="fw_mock_char_item fw_mock_active">
+                                    <span class="fw_mock_dot">织</span>
+                                    <span>织布鸟</span>
                                 </div>
-                                <button type="button" class="fw_star_btn" id="fw_preview_fav_btn" title="收藏当前试看字体">
-                                    <i class="fa-solid fa-star"></i>
-                                </button>
+                                <div class="fw_mock_char_item">
+                                    <span class="fw_mock_dot">秋</span>
+                                    <span>秋日来信</span>
+                                </div>
+                                <div class="fw_mock_char_item">
+                                    <span class="fw_mock_dot">钟</span>
+                                    <span>钟楼守望</span>
+                                </div>
                             </div>
-                            <div class="fw_apply_row">
-                                <button type="button" class="menu_button fw_apply_btn" id="fw_apply_slot_btn">
-                                    <i class="fa-solid fa-check"></i> 应用到聊天正文
-                                </button>
-                                <button type="button" class="menu_button fw_clear_btn" id="fw_clear_slot_btn">
-                                    还原默认
-                                </button>
+                            <div class="fw_mock_main_ui">
+                                <div class="fw_mock_setting_row">
+                                    <span>流式传输回复</span>
+                                    <span class="fw_mock_pill">已开启</span>
+                                </div>
+                                <div class="fw_mock_setting_row">
+                                    <span>上下文模板</span>
+                                    <span class="fw_mock_pill">默认预设 ▾</span>
+                                </div>
+                                <div class="fw_mock_setting_row">
+                                    <span>必测字样检查</span>
+                                    <span class="fw_mock_pill">闵玧其田柾国</span>
+                                </div>
+                                <div class="fw_mock_composer">
+                                    <div class="fw_mock_input">输入消息或指令...</div>
+                                    <button type="button" class="fw_mock_btn">发送</button>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Right: Font Shelf -->
-                    <div class="fw_library_col">
-                        <div class="fw_search_bar">
-                            <input type="text" class="text_pole fw_search_input" id="fw_search_input" placeholder="搜索字体名 / family / 作者 / ZeoSeven ID..." />
-                            <button type="button" class="menu_button fw_fav_filter_btn" id="fw_fav_filter_btn" title="仅显示已收藏的字体">
-                                <i class="fa-solid fa-star"></i>
-                                <span>收藏</span>
+                    <div class="fw_preview_bar">
+                        <div class="fw_preview_info">
+                            <span class="fw_status_badge" id="fw_status_badge">使用中</span>
+                            <span class="fw_preview_font_name" id="fw_preview_font_name">酒馆默认</span>
+                            <span class="fw_preview_loading" id="fw_preview_loading"></span>
+                        </div>
+                        <div class="fw_preview_actions">
+                            <button type="button" class="menu_button fw_btn_reset" id="fw_reset_slot_btn">还原默认</button>
+                            <button type="button" class="menu_button fw_btn_apply" id="fw_apply_btn">
+                                <i class="fa-solid fa-check"></i> 应用
                             </button>
                         </div>
+                    </div>
+                </div>
 
-                        <div class="fw_adder fw_hidden" id="fw_adder_panel">
-                            <div class="fw_adder_row" style="justify-content:space-between;">
-                                <div class="fw_segmented" id="fw_adder_mode_group" style="grid-template-columns:1fr 1fr;width:240px;">
-                                    <button type="button" class="fw_seg_btn fw_active" data-adder="zeoseven">ZeoSeven / 链接</button>
-                                    <button type="button" class="fw_seg_btn" data-adder="local">本机系统字体</button>
-                                </div>
-                                <button type="button" class="fw_tiny_btn" id="fw_adder_cancel_btn">收起</button>
-                            </div>
+                <!-- Section 3: Bottom Single-Column Font Specimen Selector -->
+                <div class="fw_selector_section">
+                    <div class="fw_toolbar">
+                        <input type="text" class="text_pole fw_search_input" id="fw_search_input" placeholder="搜索字体名 / 作者 / ZeoSeven ID..." />
+                        <button type="button" class="menu_button fw_tool_btn" id="fw_fav_filter_btn" title="仅看收藏">
+                            <i class="fa-solid fa-star"></i>
+                        </button>
+                        <button type="button" class="menu_button fw_tool_btn" id="fw_toggle_adder_btn" title="添加自定义字体">
+                            <i class="fa-solid fa-plus"></i> 添加
+                        </button>
+                    </div>
 
-                            <div class="fw_adder_row" id="fw_adder_zs_row">
-                                <input type="text" class="text_pole" id="fw_adder_url" style="flex:1" placeholder="粘贴 ZeoSeven ID（如 292）、字体页链接或 CSS 链接" />
-                                <button type="button" class="menu_button fw_icon_btn" id="fw_adder_parse_btn">
-                                    <i class="fa-solid fa-magnifying-glass"></i> 解析
-                                </button>
+                    <div class="fw_adder fw_hidden" id="fw_adder_panel">
+                        <div class="fw_adder_row" style="justify-content:space-between;">
+                            <div class="fw_segmented" id="fw_adder_mode_group" style="grid-template-columns:1fr 1fr;width:230px;">
+                                <button type="button" class="fw_seg_btn fw_active" data-adder="zeoseven">ZeoSeven / 链接</button>
+                                <button type="button" class="fw_seg_btn" data-adder="local">本机系统字体</button>
                             </div>
-
-                            <div class="fw_adder_grid">
-                                <input type="text" class="text_pole" id="fw_adder_name" placeholder="显示名称（如：朱雀仿宋）" />
-                                <input type="text" class="text_pole" id="fw_adder_family" placeholder="CSS font-family（解析后自动填入）" />
-                            </div>
-
-                            <div class="fw_adder_row">
-                                <select class="text_pole" id="fw_adder_cat" style="width:auto;min-width:128px;">
-                                    <option value="serif">衬线 / 宋体</option>
-                                    <option value="sans">无衬线 / 黑体</option>
-                                    <option value="rounded">圆体</option>
-                                    <option value="kai">楷体 / 书法</option>
-                                    <option value="handwriting">手写 / 特色</option>
-                                    <option value="mono_pixel">等宽 / 像素</option>
-                                    <option value="local">系统本地</option>
-                                </select>
-                                <span class="fw_adder_hint" id="fw_adder_hint">支持 ZeoSeven ID 或 CSS 链接</span>
-                                <button type="button" class="menu_button fw_icon_btn" id="fw_adder_save_btn">加入字体库</button>
-                            </div>
+                            <button type="button" class="menu_button fw_tool_btn" id="fw_adder_cancel_btn" style="height:26px;min-height:26px;">收起</button>
                         </div>
 
-                        <div class="fw_cat_strip" id="fw_cat_bar"></div>
-                        <div class="fw_grid" id="fw_card_grid"></div>
-                        <div class="fw_status_line">
-                            <span id="fw_count_label"></span>
-                            <span class="fw_kbd_hint">↑↓ 切换试看 · Enter 应用 · 双击卡片直接应用</span>
+                        <div class="fw_adder_row" id="fw_adder_zs_row">
+                            <input type="text" class="text_pole" id="fw_adder_url" style="flex:1" placeholder="粘贴 ZeoSeven ID（如 292）、详情页或 CSS 链接" />
+                            <button type="button" class="menu_button fw_tool_btn" id="fw_adder_parse_btn" style="height:28px;min-height:28px;">解析</button>
+                        </div>
+
+                        <div class="fw_adder_grid">
+                            <input type="text" class="text_pole" id="fw_adder_name" placeholder="显示名称（如：朱雀仿宋）" />
+                            <input type="text" class="text_pole" id="fw_adder_family" placeholder="CSS font-family（解析后自动填入）" />
+                        </div>
+
+                        <div class="fw_adder_row">
+                            <select class="text_pole" id="fw_adder_cat" style="width:auto;min-width:118px;">
+                                <option value="serif">衬线 / 宋体</option>
+                                <option value="sans">无衬线 / 黑体</option>
+                                <option value="rounded">圆体</option>
+                                <option value="kai">楷体 / 书法</option>
+                                <option value="handwriting">手写 / 特色</option>
+                                <option value="mono_pixel">等宽 / 像素</option>
+                                <option value="local">系统本地</option>
+                            </select>
+                            <span class="fw_adder_hint" id="fw_adder_hint">支持 ZeoSeven ID 或 CSS 链接</span>
+                            <button type="button" class="menu_button fw_tool_btn" id="fw_adder_save_btn" style="height:28px;min-height:28px;">加入</button>
                         </div>
                     </div>
+
+                    <div class="fw_cat_strip" id="fw_cat_bar"></div>
+                    <div class="fw_specimen_list" id="fw_specimen_list"></div>
                 </div>
             </div>
         `;
@@ -800,100 +777,47 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
 
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault();
-                stepPreviewFont(e.key === 'ArrowDown' ? 1 : -1);
+                stepTrialFont(e.key === 'ArrowDown' ? 1 : -1);
             } else if (e.key === 'Enter') {
                 e.preventDefault();
-                applyCurrentPreviewSlot();
+                commitTrialToGlobal();
             }
         });
 
         backdrop.querySelector('#fw_close_modal_btn')?.addEventListener('click', closeModal);
 
-        // Slot tabs
-        backdrop.querySelector('#fw_slot_tabs')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('.fw_slot_btn');
-            if (!btn) return;
-            state.activeSlot = btn.dataset.slot === 'ui' ? 'ui' : 'chat';
-            renderModalState();
+        // Two target tabs: 聊天正文 / 酒馆界面
+        backdrop.querySelector('#fw_target_tabs')?.addEventListener('click', (e) => {
+            const tab = e.target.closest('.fw_target_tab');
+            if (!tab) return;
+            state.activeSlot = tab.dataset.slot === 'ui' ? 'ui' : 'chat';
+            renderModalAll();
+            applyPreviewTrialFont();
         });
 
-        // Mobile compact preview toggle
-        backdrop.querySelector('#fw_mobile_expand_btn')?.addEventListener('click', () => {
-            state.mobileCompactPreview = !state.mobileCompactPreview;
-            syncMobilePreviewToggle();
-        });
-
-        // Sample text editor
-        backdrop.querySelector('#fw_edit_sample_btn')?.addEventListener('click', () => {
-            state.sampleEditing = !state.sampleEditing;
-            const editor = document.getElementById('fw_sample_editor');
-            const input = document.getElementById('fw_sample_input');
-            editor?.classList.toggle('fw_hidden', !state.sampleEditing);
-            if (state.sampleEditing && input) {
-                input.value = state.settings.sampleText;
-                input.focus();
-            }
-        });
-
-        backdrop.querySelector('#fw_sample_input')?.addEventListener('input', (e) => {
-            const val = e.target.value.trim();
-            state.settings.sampleText = val || DEFAULT_SAMPLE_TEXT;
-            saveSettings();
-            syncSampleText();
-        });
-
-        backdrop.querySelector('#fw_sample_reset_btn')?.addEventListener('click', () => {
-            state.settings.sampleText = DEFAULT_SAMPLE_TEXT;
-            saveSettings();
-            const input = document.getElementById('fw_sample_input');
-            if (input) input.value = DEFAULT_SAMPLE_TEXT;
-            syncSampleText();
-        });
-
-        // Protection mode inside modal
-        backdrop.querySelector('#fw_modal_mode_group')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('.fw_seg_btn');
-            if (!btn) return;
-            const mode = btn.dataset.mode;
-            if (!CHAT_MODES[mode]) return;
-            state.previewChatMode = mode;
-            renderModalMode();
-            applyPreviewStageFonts();
-        });
-
-        // Favorite current previewed font
-        backdrop.querySelector('#fw_preview_fav_btn')?.addEventListener('click', () => {
-            const id = state.activeSlot === 'ui' ? state.previewUiId : state.previewChatId;
-            if (id) toggleFavorite(id);
-        });
-
-        // Apply & Clear buttons
-        backdrop.querySelector('#fw_apply_slot_btn')?.addEventListener('click', applyCurrentPreviewSlot);
-        backdrop.querySelector('#fw_clear_slot_btn')?.addEventListener('click', () => {
-            if (state.activeSlot === 'ui') {
-                state.previewUiId = '';
-                state.settings.uiFontId = '';
-            } else {
-                state.previewChatId = '';
-                state.settings.chatFontId = '';
-            }
+        // Apply & Reset
+        backdrop.querySelector('#fw_apply_btn')?.addEventListener('click', commitTrialToGlobal);
+        backdrop.querySelector('#fw_reset_slot_btn')?.addEventListener('click', () => {
+            setActiveSlotTrialId('');
+            if (state.activeSlot === 'ui') state.settings.uiFontId = '';
+            else state.settings.chatFontId = '';
             saveSettings();
             applyGlobalFonts();
             syncDrawerState();
-            renderModalState();
-            applyPreviewStageFonts();
+            renderModalAll();
+            applyPreviewTrialFont();
         });
 
         // Search & Favorites filter
         backdrop.querySelector('#fw_search_input')?.addEventListener('input', (e) => {
             state.searchQuery = e.target.value.trim().toLowerCase();
-            renderModalCards();
+            renderSpecimenList();
         });
 
         backdrop.querySelector('#fw_fav_filter_btn')?.addEventListener('click', () => {
             state.onlyFavorites = !state.onlyFavorites;
             backdrop.querySelector('#fw_fav_filter_btn')?.classList.toggle('fw_active', state.onlyFavorites);
-            renderModalCards();
+            renderSpecimenList();
         });
 
         // Category strip
@@ -902,12 +826,12 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             if (!pill) return;
             state.activeCategory = pill.dataset.cat;
             renderCategoryBar();
-            renderModalCards();
+            renderSpecimenList();
         });
 
-        // Font cards
-        const grid = backdrop.querySelector('#fw_card_grid');
-        grid?.addEventListener('click', (e) => {
+        // Single-column specimen list click -> start trial in preview
+        const listEl = backdrop.querySelector('#fw_specimen_list');
+        listEl?.addEventListener('click', (e) => {
             const starBtn = e.target.closest('.fw_star_btn');
             if (starBtn) {
                 e.stopPropagation();
@@ -920,19 +844,12 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
                 deleteCustomFont(delBtn.dataset.delId);
                 return;
             }
-            const card = e.target.closest('.fw_card');
-            if (!card) return;
-            selectPreviewFont(card.dataset.fontId);
+            const row = e.target.closest('.fw_row_item');
+            if (!row) return;
+            startTrialFont(row.dataset.fontId);
         });
 
-        grid?.addEventListener('dblclick', (e) => {
-            const card = e.target.closest('.fw_card');
-            if (!card) return;
-            selectPreviewFont(card.dataset.fontId);
-            applyCurrentPreviewSlot();
-        });
-
-        // Custom Font Adder
+        // Custom Font Adder inside font library
         backdrop.querySelector('#fw_toggle_adder_btn')?.addEventListener('click', () => {
             state.adderOpen = !state.adderOpen;
             syncAdderVisibility();
@@ -954,64 +871,45 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         backdrop.querySelector('#fw_adder_save_btn')?.addEventListener('click', handleSaveCustomFont);
     }
 
-    function selectPreviewFont(fontId) {
-        if (state.activeSlot === 'ui') {
-            state.previewUiId = fontId;
-        } else {
-            state.previewChatId = fontId;
-        }
-        renderModalMeta();
-        renderModalCards();
-        applyPreviewStageFonts();
+    function startTrialFont(fontId) {
+        setActiveSlotTrialId(fontId);
+        renderPreviewBar();
+        renderSpecimenSelection();
+        applyPreviewTrialFont();
     }
 
-    function stepPreviewFont(delta) {
+    function stepTrialFont(delta) {
         if (!state.filteredIds.length) return;
-        const currentId = state.activeSlot === 'ui' ? state.previewUiId : state.previewChatId;
-        const idx = state.filteredIds.indexOf(currentId);
+        const cur = getActiveSlotTrialId();
+        const idx = state.filteredIds.indexOf(cur);
         const nextIdx = idx < 0
             ? (delta > 0 ? 0 : state.filteredIds.length - 1)
             : (idx + delta + state.filteredIds.length) % state.filteredIds.length;
         const nextId = state.filteredIds[nextIdx];
-        selectPreviewFont(nextId);
-        const card = document.querySelector(`#fw_card_grid .fw_card[data-font-id="${CSS.escape(nextId)}"]`);
-        card?.scrollIntoView({ block: 'nearest' });
+        startTrialFont(nextId);
+        const row = document.querySelector(`#fw_specimen_list .fw_row_item[data-font-id="${CSS.escape(nextId)}"]`);
+        row?.scrollIntoView({ block: 'nearest' });
     }
 
-    function applyCurrentPreviewSlot() {
-        if (state.activeSlot === 'ui') {
-            state.settings.uiFontId = state.previewUiId;
-        } else {
-            state.settings.chatFontId = state.previewChatId;
-        }
-        state.settings.chatMode = state.previewChatMode;
+    function commitTrialToGlobal() {
+        const trialId = getActiveSlotTrialId();
+        const savedId = getActiveSlotSavedId();
+        if (trialId === savedId) return;
+
+        if (state.activeSlot === 'ui') state.settings.uiFontId = trialId;
+        else state.settings.chatFontId = trialId;
         state.settings.enabled = true;
+
         saveSettings();
         applyGlobalFonts();
         syncDrawerState();
-        renderModalState();
+        renderModalAll();
 
         if (window.toastr) {
-            const targetName = state.activeSlot === 'ui' ? '酒馆 UI' : '聊天正文';
-            const font = getFontById(state.activeSlot === 'ui' ? state.settings.uiFontId : state.settings.chatFontId);
-            window.toastr.success(`已将「${font ? font.name : '酒馆默认'}」应用到${targetName}`, 'Font Weaver');
+            const target = state.activeSlot === 'ui' ? '酒馆界面' : '聊天正文';
+            const font = getFontById(trialId);
+            window.toastr.success(`已将「${font ? font.name : '酒馆默认'}」应用到${target}`, '织布鸟字体');
         }
-    }
-
-    function syncMobilePreviewToggle() {
-        const col = document.getElementById('fw_preview_col');
-        const btn = document.getElementById('fw_mobile_expand_btn');
-        col?.classList.toggle('fw_mobile_compact', state.mobileCompactPreview);
-        if (btn) {
-            btn.innerHTML = state.mobileCompactPreview
-                ? '<i class="fa-solid fa-chevron-down"></i> 展开'
-                : '<i class="fa-solid fa-chevron-up"></i> 收起';
-        }
-    }
-
-    function syncSampleText() {
-        const p = document.getElementById('fw_sample_p');
-        if (p) p.textContent = state.settings.sampleText || DEFAULT_SAMPLE_TEXT;
     }
 
     function setAdderHint(text, type = '') {
@@ -1036,7 +934,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         const familyInput = document.getElementById('fw_adder_family');
         if (familyInput) {
             familyInput.placeholder = isLocal
-                ? '本机字体名（如 Microsoft YaHei / LXGW WenKai）'
+                ? '本机字体名（如 Microsoft YaHei / PingFang SC）'
                 : 'CSS font-family（点解析自动填入）';
         }
 
@@ -1044,7 +942,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             btn.classList.toggle('fw_active', btn.dataset.adder === state.adderMode);
         });
 
-        setAdderHint(isLocal ? '填写本机已安装字体名即可，零网络延迟' : '支持粘贴 ZeoSeven 数字 ID、字体页链接或 result.css');
+        setAdderHint(isLocal ? '填写本机已安装字体名即可，零网络加载' : '支持粘贴 ZeoSeven 数字 ID、详情页或 CSS 链接');
     }
 
     async function handleParseZeoSeven() {
@@ -1058,14 +956,14 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             return;
         }
 
-        setAdderHint('正在解析 CSS...');
+        setAdderHint('正在解析...');
         try {
             const family = await fetchFontFamilyFromCss(parsed.cssUrl);
             if (familyInput) familyInput.value = family;
             if (nameInput && !nameInput.value.trim()) nameInput.value = family;
             setAdderHint(`解析成功：${family}`, 'ok');
         } catch (err) {
-            setAdderHint(`解析失败（${err.message}），可手动填入 font-family`, 'err');
+            setAdderHint(`解析失败（${err.message}），可手动填写 font-family`, 'err');
         }
     }
 
@@ -1106,11 +1004,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             family,
             fallback: fallbackMap[category] || 'sans-serif',
             category,
-            group: 'Custom',
-            styles: [CATEGORY_LABELS[category] || '自定义'],
             authors: [source === 'zeoseven' ? `ZeoSeven #${zeosevenId}` : source === 'local' ? '本机系统' : '外部链接'],
-            weights: 1,
-            variable: false,
             source,
             zeosevenId,
             cssUrl,
@@ -1127,11 +1021,9 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         state.adderOpen = false;
         syncAdderVisibility();
 
-        selectPreviewFont(newFont.id);
-        renderCategoryBar();
-        if (window.toastr) {
-            window.toastr.success(`已添加「${newFont.name}」并载入预览`, 'Font Weaver');
-        }
+        setActiveSlotTrialId(newFont.id);
+        renderModalAll();
+        applyPreviewTrialFont();
     }
 
     function deleteCustomFont(fontId) {
@@ -1148,103 +1040,95 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             state.settings.chatFontId = '';
             changedGlobal = true;
         }
-        if (state.previewUiId === fontId) state.previewUiId = '';
-        if (state.previewChatId === fontId) state.previewChatId = '';
+        if (state.trialUiId === fontId) state.trialUiId = '';
+        if (state.trialChatId === fontId) state.trialChatId = '';
 
         saveSettings();
         if (changedGlobal) applyGlobalFonts();
         syncDrawerState();
-        renderModalState();
-        applyPreviewStageFonts();
+        renderModalAll();
+        applyPreviewTrialFont();
     }
 
     function openModal(initialSlot = 'chat') {
         ensureModalDom();
         state.modalOpen = true;
         state.activeSlot = initialSlot === 'ui' ? 'ui' : 'chat';
-        state.previewUiId = state.settings.uiFontId;
-        state.previewChatId = state.settings.chatFontId;
-        state.previewChatMode = state.settings.chatMode;
+        state.trialUiId = state.settings.uiFontId;
+        state.trialChatId = state.settings.chatFontId;
 
         const backdrop = document.getElementById(MODAL_BACKDROP_ID);
         backdrop?.classList.remove('fw_hidden');
 
-        syncMobilePreviewToggle();
-        syncSampleText();
         syncAdderVisibility();
-        renderModalState();
-        applyPreviewStageFonts();
+        renderModalAll();
+        applyPreviewTrialFont();
     }
 
     function closeModal() {
+        // Closing discards any unapplied trial cleanly
         state.modalOpen = false;
+        state.trialUiId = state.settings.uiFontId;
+        state.trialChatId = state.settings.chatFontId;
         const backdrop = document.getElementById(MODAL_BACKDROP_ID);
         backdrop?.classList.add('fw_hidden');
         const previewStyle = document.getElementById(PREVIEW_STYLE_ID);
         if (previewStyle) previewStyle.textContent = '';
     }
 
-    function renderModalState() {
+    function renderModalAll() {
+        renderTopTabs();
+        renderPreviewSceneVisibility();
+        renderPreviewBar();
+        renderCategoryBar();
+        renderSpecimenList();
+    }
+
+    function renderTopTabs() {
         const chatFont = getFontById(state.settings.chatFontId);
         const uiFont = getFontById(state.settings.uiFontId);
-        const chatSub = document.getElementById('fw_tab_chat_sub');
-        const uiSub = document.getElementById('fw_tab_ui_sub');
-        if (chatSub) chatSub.textContent = chatFont ? chatFont.name : '默认';
-        if (uiSub) uiSub.textContent = uiFont ? uiFont.name : '默认';
 
-        document.querySelectorAll('#fw_slot_tabs .fw_slot_btn').forEach((btn) => {
-            btn.classList.toggle('fw_active', btn.dataset.slot === state.activeSlot);
+        const chatCur = document.getElementById('fw_tab_chat_cur');
+        const uiCur = document.getElementById('fw_tab_ui_cur');
+        if (chatCur) chatCur.textContent = chatFont ? chatFont.name : '默认';
+        if (uiCur) uiCur.textContent = uiFont ? uiFont.name : '默认';
+
+        document.querySelectorAll('#fw_target_tabs .fw_target_tab').forEach((tab) => {
+            tab.classList.toggle('fw_active', tab.dataset.slot === state.activeSlot);
         });
-
-        renderModalMode();
-        renderModalMeta();
-        renderCategoryBar();
-        renderModalCards();
     }
 
-    function renderModalMode() {
-        document.querySelectorAll('#fw_modal_mode_group .fw_seg_btn').forEach((btn) => {
-            btn.classList.toggle('fw_active', btn.dataset.mode === state.previewChatMode);
-        });
-        const descEl = document.getElementById('fw_modal_mode_desc');
-        if (descEl) {
-            descEl.textContent = CHAT_MODES[state.previewChatMode]?.detail || '';
+    function renderPreviewSceneVisibility() {
+        const chatScene = document.getElementById('fw_mock_chat');
+        const uiScene = document.getElementById('fw_mock_ui_scene');
+        const isUi = state.activeSlot === 'ui';
+        chatScene?.classList.toggle('fw_hidden', isUi);
+        uiScene?.classList.toggle('fw_hidden', !isUi);
+    }
+
+    function renderPreviewBar() {
+        const trialId = getActiveSlotTrialId();
+        const savedId = getActiveSlotSavedId();
+        const isTrying = trialId !== savedId;
+        const font = getFontById(trialId);
+
+        const badgeEl = document.getElementById('fw_status_badge');
+        const nameEl = document.getElementById('fw_preview_font_name');
+        const applyBtn = document.getElementById('fw_apply_btn');
+        const resetBtn = document.getElementById('fw_reset_slot_btn');
+
+        if (badgeEl) {
+            badgeEl.textContent = isTrying ? '试用中' : '使用中';
+            badgeEl.classList.toggle('fw_trying', isTrying);
         }
-    }
-
-    function renderModalMeta() {
-        const previewId = state.activeSlot === 'ui' ? state.previewUiId : state.previewChatId;
-        const font = getFontById(previewId);
-        const nameEl = document.getElementById('fw_preview_meta_name');
-        const subEl = document.getElementById('fw_preview_meta_sub');
-        const applyBtn = document.getElementById('fw_apply_slot_btn');
-        const favBtn = document.getElementById('fw_preview_fav_btn');
-
-        const slotLabel = state.activeSlot === 'ui' ? '酒馆 UI' : '聊天正文';
+        if (nameEl) {
+            nameEl.textContent = font ? font.name : '酒馆默认';
+        }
         if (applyBtn) {
-            applyBtn.innerHTML = `<i class="fa-solid fa-check"></i> 应用到${slotLabel}`;
+            applyBtn.disabled = !isTrying;
         }
-
-        if (!font) {
-            if (nameEl) nameEl.textContent = `${slotLabel}：酒馆默认`;
-            if (subEl) subEl.textContent = '点击右侧任意字体在模板试看效果';
-            if (favBtn) {
-                favBtn.style.visibility = 'hidden';
-                favBtn.classList.remove('fw_fav');
-            }
-            return;
-        }
-
-        const metaBits = [font.family];
-        if (font.weights > 1) metaBits.push(`${font.weights}字重`);
-        if (font.variable) metaBits.push('可变');
-        if (font.zeosevenId) metaBits.push(`ZS #${font.zeosevenId}`);
-
-        if (nameEl) nameEl.textContent = font.name;
-        if (subEl) subEl.textContent = metaBits.join(' · ');
-        if (favBtn) {
-            favBtn.style.visibility = 'visible';
-            favBtn.classList.toggle('fw_fav', isFavorite(font.id));
+        if (resetBtn) {
+            resetBtn.style.display = (savedId || trialId) ? '' : 'none';
         }
     }
 
@@ -1267,10 +1151,20 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         }).join('');
     }
 
-    function renderModalCards() {
-        const grid = document.getElementById('fw_card_grid');
-        const countEl = document.getElementById('fw_count_label');
-        if (!grid) return;
+    function renderSpecimenSelection() {
+        const trialId = getActiveSlotTrialId();
+        document.querySelectorAll('#fw_specimen_list .fw_row_item').forEach((row) => {
+            row.classList.toggle('fw_selected', row.dataset.fontId === trialId);
+        });
+    }
+
+    function renderSpecimenList() {
+        const listEl = document.getElementById('fw_specimen_list');
+        if (!listEl) return;
+
+        if (state.svgObserver) {
+            state.svgObserver.disconnect();
+        }
 
         const q = state.searchQuery;
         const favSet = new Set(state.settings.favorites);
@@ -1286,57 +1180,58 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             return hay.includes(q);
         });
 
-        // Float favorited fonts to the top within the current view
-        list.sort((a, b) => {
-            const af = favSet.has(a.id) ? 1 : 0;
-            const bf = favSet.has(b.id) ? 1 : 0;
-            return bf - af;
-        });
-
+        list.sort((a, b) => (favSet.has(b.id) ? 1 : 0) - (favSet.has(a.id) ? 1 : 0));
         state.filteredIds = list.map((f) => f.id);
-        if (countEl) {
-            countEl.textContent = `共 ${list.length} 款字体${state.onlyFavorites ? '（仅看收藏）' : ''}`;
-        }
 
         if (!list.length) {
-            grid.innerHTML = '<div class="fw_empty">没有匹配的字体，可切换分类或点右上角「添加字体」。</div>';
+            listEl.innerHTML = '<div class="fw_empty">没有匹配的字体，可切换分类或点「+ 添加」扩充字体库。</div>';
             return;
         }
 
-        const currentPreviewId = state.activeSlot === 'ui' ? state.previewUiId : state.previewChatId;
+        const trialId = getActiveSlotTrialId();
+        const savedId = getActiveSlotSavedId();
 
-        grid.innerHTML = list.map((font) => {
-            const isSelected = font.id === currentPreviewId;
+        listEl.innerHTML = list.map((font) => {
+            const isSelected = font.id === trialId;
+            const isActive = font.id === savedId;
             const isFav = favSet.has(font.id);
-            const isChatActive = font.id === state.settings.chatFontId;
-            const isUiActive = font.id === state.settings.uiFontId;
-            const authorText = Array.isArray(font.authors) && font.authors.length ? font.authors[0] : font.family;
-            const weightTag = font.variable ? '可变' : font.weights > 1 ? `${font.weights}字重` : '';
+            const hasStaticSvg = !font.isCustom && font.source === 'zeoseven';
+            const authorText = Array.isArray(font.authors) && font.authors.length ? font.authors[0] : '';
+
+            let specimenHtml = '';
+            if (hasStaticSvg) {
+                const svgUrl = `${SPECIMEN_BASE_URL}${encodeURIComponent(font.id)}.svg`;
+                specimenHtml = `<div class="fw_specimen_svg fw_svg_pending" data-svg-url="${escapeHtml(svgUrl)}" aria-label="${escapeHtml(SPECIMEN_TEXT)}"></div>`;
+            } else if (font.source === 'local') {
+                const stack = sanitizeFontFamily(font);
+                specimenHtml = `<div class="fw_specimen_text" style="font-family:${escapeHtml(stack)}">${escapeHtml(SPECIMEN_TEXT)}</div>`;
+            } else {
+                specimenHtml = `<div class="fw_specimen_text">${escapeHtml(SPECIMEN_TEXT)}</div>`;
+            }
 
             return `
-                <div class="fw_card ${isSelected ? 'fw_selected' : ''}" data-font-id="${escapeHtml(font.id)}">
-                    <div class="fw_card_head">
-                        <span class="fw_card_name" title="${escapeHtml(font.name)}">${escapeHtml(font.name)}</span>
-                        <span class="fw_card_tools">
-                            <button type="button" class="fw_star_btn ${isFav ? 'fw_fav' : ''}" data-fav-id="${escapeHtml(font.id)}" title="${isFav ? '取消收藏' : '收藏'}">
-                                <i class="fa-solid fa-star"></i>
-                            </button>
-                            ${font.isCustom ? `<button type="button" class="fw_del_btn" data-del-id="${escapeHtml(font.id)}" title="删除"><i class="fa-solid fa-trash-can"></i></button>` : ''}
-                        </span>
+                <div class="fw_row_item ${isSelected ? 'fw_selected' : ''}" data-font-id="${escapeHtml(font.id)}">
+                    <div class="fw_row_main">
+                        ${specimenHtml}
+                        <div class="fw_row_sub">
+                            <span class="fw_row_name">${escapeHtml(font.name)}</span>
+                            <span>· ${escapeHtml(CATEGORY_LABELS[font.category] || '字体')}</span>
+                            ${authorText ? `<span>· ${escapeHtml(authorText)}</span>` : ''}
+                            ${isActive ? '<span class="fw_row_badge fw_badge_active">使用中</span>' : ''}
+                        </div>
                     </div>
-                    <div class="fw_card_meta">
-                        <span class="fw_card_author">${escapeHtml(authorText)}</span>
-                        ${font.zeosevenId ? `<span>#${escapeHtml(font.zeosevenId)}</span>` : ''}
-                    </div>
-                    <div class="fw_card_tags">
-                        <span class="fw_tag">${escapeHtml(CATEGORY_LABELS[font.category] || '字体')}</span>
-                        ${weightTag ? `<span class="fw_tag">${escapeHtml(weightTag)}</span>` : ''}
-                        ${isChatActive ? '<span class="fw_tag fw_tag_chat">正文</span>' : ''}
-                        ${isUiActive ? '<span class="fw_tag fw_tag_ui">UI</span>' : ''}
+                    <div class="fw_row_right">
+                        ${font.isCustom ? `<button type="button" class="fw_del_btn" data-del-id="${escapeHtml(font.id)}" title="删除自定义字体"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+                        <button type="button" class="fw_star_btn ${isFav ? 'fw_fav' : ''}" data-fav-id="${escapeHtml(font.id)}" title="${isFav ? '取消收藏' : '收藏'}">
+                            <i class="fa-solid fa-star"></i>
+                        </button>
                     </div>
                 </div>
             `;
         }).join('');
+
+        const observer = ensureSvgObserver();
+        listEl.querySelectorAll('.fw_specimen_svg[data-svg-url]').forEach((el) => observer.observe(el));
     }
 
     // =========================================================================
