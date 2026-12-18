@@ -1,168 +1,123 @@
 /* ============================================================================
- * Font Weaver (织布鸟字体) - Plugin UI Styles
- * Strictly scoped to .fw_* / #fw_* to avoid polluting SillyTavern or frontends.
+ * Font Weaver (织布鸟字体) - Minimalist Native-Aligned Styles
+ * Strictly scoped to #fw_* / .fw_*; inherits SillyTavern theme variables.
  * ============================================================================ */
 
-/* Drawer controls inside Extensions Settings */
+/* ---------- Extensions Settings Drawer ---------- */
 #fw_settings_root .fw_drawer_body {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 8px 4px 4px;
+    gap: 12px;
+    padding: 8px 4px 6px;
 }
 
-#fw_settings_root .fw_row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-#fw_settings_root .fw_toggle_label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    font-weight: 500;
-    user-select: none;
-}
-
-#fw_settings_root .fw_slot_summary {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-}
-
-#fw_settings_root .fw_slot_chip {
+#fw_settings_root .fw_block {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
-    background: var(--SmartThemeBlurTintColor, rgba(0, 0, 0, 0.22));
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    gap: 6px;
 }
 
-#fw_settings_root .fw_slot_chip:hover {
-    border-color: var(--SmartThemeQuoteColor, #e18a24);
-}
-
-#fw_settings_root .fw_slot_chip_title {
-    font-size: 11px;
-    opacity: 0.72;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-#fw_settings_root .fw_slot_chip_val {
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-#fw_settings_root .fw_mode_group,
-#fw_modal .fw_mode_group {
-    display: inline-flex;
-    border-radius: 7px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
-    overflow: hidden;
-    background: rgba(0, 0, 0, 0.18);
-}
-
-#fw_settings_root .fw_mode_btn,
-#fw_modal .fw_mode_btn {
-    border: none;
-    background: transparent;
-    color: var(--SmartThemeBodyColor, #eaeaea);
-    padding: 5px 10px;
+#fw_settings_root .fw_block_title {
     font-size: 12px;
-    cursor: pointer;
-    opacity: 0.75;
-    transition: background 0.15s ease, opacity 0.15s ease;
-}
-
-#fw_settings_root .fw_mode_btn:hover,
-#fw_modal .fw_mode_btn:hover {
-    opacity: 1;
-    background: rgba(255, 255, 255, 0.08);
-}
-
-#fw_settings_root .fw_mode_btn.fw_active,
-#fw_modal .fw_mode_btn.fw_active {
-    opacity: 1;
-    background: var(--SmartThemeQuoteColor, #e18a24);
-    color: #fff;
     font-weight: 600;
+    opacity: 0.78;
 }
 
-#fw_settings_root .fw_action_row {
+#fw_settings_root .fw_select_row {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 6px;
 }
 
-#fw_settings_root .fw_btn_primary,
-#fw_modal .fw_btn_primary {
+#fw_settings_root .fw_select_label {
+    width: 58px;
+    flex-shrink: 0;
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+#fw_settings_root .fw_select {
     flex: 1;
+    min-width: 0;
+    margin: 0;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12.5px;
+}
+
+#fw_settings_root .fw_reset_mini {
+    flex-shrink: 0;
+    width: auto;
+    margin: 0;
+    padding: 0 9px;
+    height: 32px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#fw_settings_root .fw_open_lib_btn {
+    width: 100%;
+    margin: 0;
     padding: 7px 12px;
-    border-radius: 7px;
-    border: 1px solid var(--SmartThemeQuoteColor, #e18a24);
-    background: var(--SmartThemeQuoteColor, #e18a24);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
     justify-content: center;
     gap: 6px;
-    transition: filter 0.15s ease;
+    font-size: 13px;
 }
 
-#fw_settings_root .fw_btn_primary:hover,
-#fw_modal .fw_btn_primary:hover {
-    filter: brightness(1.08);
+/* Segmented Protection Switch (shared by Drawer & Modal) */
+.fw_segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+    background: var(--black30a, rgba(0, 0, 0, 0.2));
 }
 
-#fw_settings_root .fw_btn_ghost,
-#fw_modal .fw_btn_ghost {
-    padding: 6px 11px;
-    border-radius: 7px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+.fw_seg_btn {
+    border: none;
     background: transparent;
-    color: var(--SmartThemeBodyColor, #eaeaea);
+    color: var(--SmartThemeBodyColor, inherit);
+    padding: 5px 6px;
+    border-radius: 6px;
     font-size: 12px;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    opacity: 0.72;
+    transition: background 0.15s ease, opacity 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
 }
 
-#fw_settings_root .fw_btn_ghost:hover,
-#fw_modal .fw_btn_ghost:hover {
-    background: rgba(255, 255, 255, 0.08);
+.fw_seg_btn:hover {
+    opacity: 1;
+    background: var(--white10a, rgba(255, 255, 255, 0.08));
 }
 
-/* ============================================================================
- * Modal Overlay & Shell
- * ============================================================================ */
+.fw_seg_btn.fw_active {
+    opacity: 1;
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    color: #fff;
+    font-weight: 600;
+}
+
+.fw_mode_desc {
+    font-size: 11.5px;
+    line-height: 1.45;
+    opacity: 0.72;
+}
+
+/* ---------- Modal Backdrop & Shell ---------- */
 #fw_modal_backdrop {
     position: fixed;
     inset: 0;
     z-index: 20050;
-    background: rgba(0, 0, 0, 0.62);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.56);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 18px;
     box-sizing: border-box;
 }
 
@@ -171,13 +126,13 @@
 }
 
 #fw_modal {
-    width: min(980px, 96vw);
-    height: min(760px, 90vh);
+    width: min(1020px, 95vw);
+    height: min(760px, 88vh);
     background: var(--SmartThemeBlurTintColor, #1c1d22);
     color: var(--SmartThemeBodyColor, #eaeaea);
     border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
     border-radius: 14px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 18px 50px var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.48));
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -188,70 +143,95 @@
     box-sizing: border-box;
 }
 
-/* Modal Header */
-#fw_modal .fw_modal_header {
+/* Header */
+#fw_modal .fw_header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
+    gap: 10px;
+    padding: 10px 14px;
     border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
-    gap: 12px;
     flex-shrink: 0;
 }
 
-#fw_modal .fw_modal_title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 15px;
-    font-weight: 700;
-}
-
-#fw_modal .fw_modal_title_sub {
-    font-size: 12px;
-    font-weight: 400;
-    opacity: 0.65;
-}
-
-#fw_modal .fw_slot_tabs {
+#fw_modal .fw_brand {
     display: inline-flex;
-    gap: 6px;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#fw_modal .fw_slot_switch {
+    display: inline-flex;
+    gap: 3px;
     padding: 3px;
     border-radius: 9px;
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
+    background: var(--black30a, rgba(0, 0, 0, 0.22));
 }
 
-#fw_modal .fw_slot_tab {
+#fw_modal .fw_slot_btn {
     border: none;
     background: transparent;
-    color: var(--SmartThemeBodyColor, #eaeaea);
-    padding: 5px 12px;
+    color: var(--SmartThemeBodyColor, inherit);
+    padding: 5px 11px;
     border-radius: 6px;
     font-size: 12px;
     cursor: pointer;
-    opacity: 0.75;
+    opacity: 0.72;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    transition: background 0.15s ease, opacity 0.15s ease;
+    white-space: nowrap;
 }
 
-#fw_modal .fw_slot_tab.fw_active {
+#fw_modal .fw_slot_btn:hover {
+    opacity: 1;
+}
+
+#fw_modal .fw_slot_btn.fw_active {
     background: var(--SmartThemeQuoteColor, #e18a24);
     color: #fff;
     opacity: 1;
     font-weight: 600;
 }
 
+#fw_modal .fw_slot_btn_sub {
+    font-size: 10.5px;
+    opacity: 0.8;
+    max-width: 88px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#fw_modal .fw_header_right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#fw_modal .fw_icon_btn {
+    margin: 0;
+    padding: 0 9px;
+    height: 30px;
+    font-size: 12px;
+    gap: 5px;
+    width: auto;
+    white-space: nowrap;
+}
+
 #fw_modal .fw_close_btn {
-    border: none;
+    border: 1px solid transparent;
     background: transparent;
-    color: var(--SmartThemeBodyColor, #eaeaea);
+    color: var(--SmartThemeBodyColor, inherit);
     width: 30px;
     height: 30px;
     border-radius: 7px;
     cursor: pointer;
-    opacity: 0.75;
+    opacity: 0.72;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -259,63 +239,109 @@
 
 #fw_modal .fw_close_btn:hover {
     opacity: 1;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--white10a, rgba(255, 255, 255, 0.08));
 }
 
-/* Modal Main Split Body */
-#fw_modal .fw_modal_body {
+/* Main Split Workspace */
+#fw_modal .fw_body {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 370px 1fr;
     overflow: hidden;
 }
 
-/* Left Column: Template Preview Stage */
+/* ---------- Left Column: Minimalist Preview Stage ---------- */
 #fw_modal .fw_preview_col {
     border-right: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
-    padding: 14px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     overflow-y: auto;
-    background: rgba(0, 0, 0, 0.14);
+    background: var(--black20a, rgba(0, 0, 0, 0.12));
 }
 
-#fw_modal .fw_section_head {
+#fw_modal .fw_preview_bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+}
+
+#fw_modal .fw_preview_title {
     font-size: 12px;
     font-weight: 600;
-    opacity: 0.85;
+    opacity: 0.8;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
-#fw_modal .fw_preview_status {
+#fw_modal .fw_preview_bar_actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#fw_modal .fw_tiny_btn {
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
+    background: transparent;
+    color: var(--SmartThemeBodyColor, inherit);
+    padding: 2px 7px;
+    border-radius: 5px;
     font-size: 11px;
-    opacity: 0.72;
-    font-weight: 400;
+    cursor: pointer;
+    opacity: 0.78;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
-/* Mock SillyTavern Preview Stage */
+#fw_modal .fw_tiny_btn:hover {
+    opacity: 1;
+    background: var(--white10a, rgba(255, 255, 255, 0.08));
+}
+
+#fw_modal .fw_mobile_only {
+    display: none;
+}
+
+#fw_modal .fw_sample_editor {
+    display: flex;
+    gap: 6px;
+}
+
+#fw_modal .fw_sample_editor.fw_hidden {
+    display: none;
+}
+
+#fw_modal .fw_sample_input {
+    flex: 1;
+    margin: 0;
+    height: 30px;
+    font-size: 12px;
+    padding: 0 8px;
+}
+
+/* Mock SillyTavern Preview Card */
 #fw_modal .fw_preview_stage {
     border-radius: 10px;
     border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
-    background: rgba(15, 16, 20, 0.55);
+    background: var(--SmartThemeBlurTintColor, rgba(20, 21, 26, 0.75));
     overflow: hidden;
     display: flex;
     flex-direction: column;
 }
 
-#fw_modal .fw_mock_ui_bar {
+#fw_modal .fw_mock_ui {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 7px 10px;
     border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.1));
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--white10a, rgba(255, 255, 255, 0.04));
     font-size: 12px;
 }
 
@@ -323,182 +349,237 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    min-width: 0;
 }
 
-#fw_modal .fw_mock_ui_btn {
+#fw_modal .fw_mock_ui_pill {
     padding: 2px 8px;
     border-radius: 5px;
     border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
-    background: rgba(255, 255, 255, 0.06);
+    background: transparent;
     color: inherit;
     font-size: 11px;
+    flex-shrink: 0;
 }
 
 #fw_modal .fw_mock_mes {
-    padding: 12px;
+    padding: 11px 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 
-#fw_modal .fw_mock_mes_name {
+#fw_modal .fw_mock_name {
     font-size: 12px;
     font-weight: 700;
-    opacity: 0.85;
+    opacity: 0.82;
 }
 
 #fw_modal .fw_mock_mes_text {
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.72;
 }
 
 #fw_modal .fw_mock_mes_text p {
-    margin: 0 0 8px;
+    margin: 0 0 7px;
+}
+
+#fw_modal .fw_mock_mes_text p:last-child {
+    margin-bottom: 0;
 }
 
 #fw_modal .fw_mock_mes_text blockquote {
-    margin: 0 0 8px;
-    padding: 4px 10px;
-    border-left: 3px solid var(--SmartThemeQuoteColor, #e18a24);
-    opacity: 0.88;
+    margin: 0 0 7px;
+    padding: 3px 9px;
+    border-left: 2.5px solid var(--SmartThemeQuoteColor, #e18a24);
     font-size: 13px;
+    opacity: 0.88;
 }
 
-/* Mock embedded status bar inside chat message */
+/* Mock Status Bar (explicit font-family) */
 #fw_modal .fw_mock_statusbar {
     margin: 6px 0;
-    padding: 8px 10px;
+    padding: 7px 9px;
     border-radius: 7px;
-    border: 1px solid rgba(120, 170, 255, 0.35);
-    background: rgba(45, 70, 115, 0.22);
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+    background: var(--black20a, rgba(0, 0, 0, 0.22));
     font-size: 12px;
-    line-height: 1.5;
-    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    line-height: 1.45;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
-#fw_modal .fw_mock_statusbar_title {
-    font-weight: 700;
+#fw_modal .fw_mock_statusbar_head {
     font-size: 11px;
-    letter-spacing: 0.5px;
-    color: #9ec5ff;
-    margin-bottom: 3px;
+    font-weight: 700;
+    opacity: 0.85;
+    margin-bottom: 2px;
 }
 
-/* Mock plain div component without explicit font-family */
-#fw_modal .fw_mock_plain_card {
+/* Mock Plain Div (no font-family declared) */
+#fw_modal .fw_mock_plain {
     margin: 4px 0 6px;
-    padding: 6px 9px;
+    padding: 5px 8px;
     border-radius: 6px;
-    border: 1px dashed rgba(255, 255, 255, 0.2);
-    font-size: 12px;
-    opacity: 0.85;
+    border: 1px dashed var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.2));
+    font-size: 11.5px;
+    opacity: 0.82;
 }
 
 #fw_modal .fw_mock_code {
     display: inline-block;
-    padding: 1px 6px;
+    padding: 1px 5px;
     border-radius: 4px;
-    background: rgba(0, 0, 0, 0.35);
+    background: var(--black30a, rgba(0, 0, 0, 0.3));
     font-family: var(--monoFontFamily, ui-monospace, SFMono-Regular, Consolas, monospace);
     font-size: 12px;
 }
 
-#fw_modal .fw_protection_box {
+#fw_modal .fw_protection_panel {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 10px;
-    border-radius: 9px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
-    background: rgba(255, 255, 255, 0.03);
-}
-
-#fw_modal .fw_mode_hint {
-    font-size: 11px;
-    line-height: 1.5;
-    opacity: 0.72;
 }
 
 #fw_modal .fw_preview_footer {
     margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.1));
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-#fw_modal .fw_preview_selected_meta {
-    font-size: 12px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.1));
+#fw_modal .fw_selected_info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#fw_modal .fw_selected_text {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
 
-#fw_modal .fw_preview_selected_name {
+#fw_modal .fw_selected_name {
+    font-size: 13px;
     font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-#fw_modal .fw_preview_selected_sub {
+#fw_modal .fw_selected_sub {
     font-size: 11px;
-    opacity: 0.7;
-    word-break: break-all;
+    opacity: 0.68;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-#fw_modal .fw_apply_bar {
+#fw_modal .fw_apply_row {
     display: flex;
     gap: 8px;
 }
 
-/* Right Column: Font Library & Custom Adder */
+#fw_modal .fw_apply_btn {
+    flex: 1;
+    margin: 0;
+    padding: 7px 12px;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    color: #fff;
+}
+
+#fw_modal .fw_apply_btn:hover {
+    filter: brightness(1.08);
+}
+
+#fw_modal .fw_clear_btn {
+    margin: 0;
+    width: auto;
+    padding: 7px 11px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* ---------- Right Column: Font Shelf ---------- */
 #fw_modal .fw_library_col {
     display: flex;
     flex-direction: column;
     min-height: 0;
     padding: 12px 14px;
-    gap: 10px;
+    gap: 9px;
 }
 
-#fw_modal .fw_toolbar {
+#fw_modal .fw_search_bar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 7px;
 }
 
 #fw_modal .fw_search_input {
     flex: 1;
-    min-width: 160px;
-    padding: 6px 10px;
-    border-radius: 7px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
-    background: rgba(0, 0, 0, 0.25);
-    color: var(--SmartThemeBodyColor, #eaeaea);
+    margin: 0;
+    height: 32px;
+    padding: 0 10px;
     font-size: 13px;
 }
 
-#fw_modal .fw_cat_bar {
+#fw_modal .fw_fav_filter_btn {
+    margin: 0;
+    width: auto;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+#fw_modal .fw_fav_filter_btn.fw_active {
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    color: #fff;
+}
+
+/* Horizontal Scrollable Category Pills */
+#fw_modal .fw_cat_strip {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    flex-shrink: 0;
+}
+
+#fw_modal .fw_cat_strip::-webkit-scrollbar {
+    display: none;
 }
 
 #fw_modal .fw_cat_pill {
+    flex-shrink: 0;
     padding: 4px 10px;
     border-radius: 999px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
     background: transparent;
-    color: var(--SmartThemeBodyColor, #eaeaea);
-    font-size: 12px;
+    color: var(--SmartThemeBodyColor, inherit);
+    font-size: 11.5px;
     cursor: pointer;
-    opacity: 0.78;
+    opacity: 0.76;
+    transition: background 0.15s ease, opacity 0.15s ease;
+    white-space: nowrap;
 }
 
 #fw_modal .fw_cat_pill:hover {
     opacity: 1;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--white10a, rgba(255, 255, 255, 0.08));
 }
 
 #fw_modal .fw_cat_pill.fw_active {
@@ -509,40 +590,51 @@
     font-weight: 600;
 }
 
-/* Custom Font Adder Drawer */
-#fw_modal .fw_adder_panel {
-    padding: 10px 12px;
-    border-radius: 9px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
-    background: rgba(0, 0, 0, 0.22);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+#fw_modal .fw_cat_count {
+    font-size: 10px;
+    opacity: 0.75;
+    margin-left: 3px;
 }
 
-#fw_modal .fw_adder_panel.fw_hidden {
+/* Custom Font Adder Drawer */
+#fw_modal .fw_adder {
+    padding: 10px;
+    border-radius: 9px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+    background: var(--black20a, rgba(0, 0, 0, 0.2));
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+#fw_modal .fw_adder.fw_hidden {
     display: none;
+}
+
+#fw_modal .fw_adder_row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 #fw_modal .fw_adder_grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
 }
 
-#fw_modal .fw_input {
-    width: 100%;
-    padding: 6px 9px;
-    border-radius: 6px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
-    background: rgba(0, 0, 0, 0.28);
-    color: var(--SmartThemeBodyColor, #eaeaea);
+#fw_modal .fw_adder .text_pole {
+    margin: 0;
+    height: 30px;
+    padding: 0 8px;
     font-size: 12px;
 }
 
 #fw_modal .fw_adder_hint {
+    flex: 1;
     font-size: 11px;
-    opacity: 0.75;
+    opacity: 0.72;
 }
 
 #fw_modal .fw_adder_hint.fw_ok {
@@ -555,131 +647,253 @@
     opacity: 1;
 }
 
-/* Font Card Grid */
-#fw_modal .fw_card_grid {
+/* Compact Font Grid */
+#fw_modal .fw_grid {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 7px;
     align-content: start;
     padding-right: 2px;
 }
 
-#fw_modal .fw_font_card {
-    padding: 10px 11px;
-    border-radius: 9px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
-    background: rgba(255, 255, 255, 0.03);
+#fw_modal .fw_card {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
+    background: var(--white10a, rgba(255, 255, 255, 0.03));
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
-    position: relative;
+    gap: 5px;
+    transition: border-color 0.12s ease, background 0.12s ease;
 }
 
-#fw_modal .fw_font_card:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.28);
+#fw_modal .fw_card:hover {
+    border-color: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.28));
+    background: var(--white10a, rgba(255, 255, 255, 0.07));
 }
 
-#fw_modal .fw_font_card.fw_selected {
+#fw_modal .fw_card.fw_selected {
     border-color: var(--SmartThemeQuoteColor, #e18a24);
-    background: rgba(225, 138, 36, 0.12);
+    background: rgba(225, 138, 36, 0.14);
 }
 
-#fw_modal .fw_card_top {
+#fw_modal .fw_card_head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 4px;
 }
 
 #fw_modal .fw_card_name {
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-#fw_modal .fw_card_desc {
+#fw_modal .fw_card_tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+#fw_modal .fw_star_btn,
+#fw_modal .fw_del_btn {
+    border: none;
+    background: transparent;
+    color: var(--SmartThemeBodyColor, inherit);
+    cursor: pointer;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 11px;
-    opacity: 0.72;
-    line-height: 1.4;
+    opacity: 0.45;
 }
 
-#fw_modal .fw_card_badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-top: auto;
-}
-
-#fw_modal .fw_badge {
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
-    opacity: 0.85;
-}
-
-#fw_modal .fw_badge_ui {
-    background: rgba(96, 165, 250, 0.25);
-    color: #bfdbfe;
+#fw_modal .fw_star_btn:hover,
+#fw_modal .fw_del_btn:hover {
     opacity: 1;
+    background: var(--white10a, rgba(255, 255, 255, 0.08));
 }
 
-#fw_modal .fw_badge_chat {
-    background: rgba(52, 211, 153, 0.25);
-    color: #a7f3d0;
+#fw_modal .fw_star_btn.fw_fav {
+    color: #f59e0b;
     opacity: 1;
 }
 
 #fw_modal .fw_del_btn {
-    border: none;
-    background: transparent;
     color: #fca5a5;
-    cursor: pointer;
-    padding: 2px 4px;
-    border-radius: 4px;
-    opacity: 0.7;
+}
+
+#fw_modal .fw_card_meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
     font-size: 11px;
+    opacity: 0.66;
 }
 
-#fw_modal .fw_del_btn:hover {
+#fw_modal .fw_card_author {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#fw_modal .fw_card_tags {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+#fw_modal .fw_tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--black20a, rgba(0, 0, 0, 0.24));
+    opacity: 0.85;
+}
+
+#fw_modal .fw_tag_chat {
+    background: rgba(16, 185, 129, 0.24);
+    color: #a7f3d0;
     opacity: 1;
-    background: rgba(248, 113, 113, 0.18);
 }
 
-#fw_modal .fw_empty_state {
+#fw_modal .fw_tag_ui {
+    background: rgba(59, 130, 246, 0.26);
+    color: #bfdbfe;
+    opacity: 1;
+}
+
+#fw_modal .fw_empty {
     grid-column: 1 / -1;
     text-align: center;
-    padding: 28px 12px;
+    padding: 32px 12px;
     opacity: 0.65;
     font-size: 13px;
 }
 
-/* Responsive fallback for mobile / narrow screens */
-@media (max-width: 780px) {
-    #fw_modal {
-        width: 96vw;
-        height: 92vh;
+#fw_modal .fw_status_line {
+    font-size: 11px;
+    opacity: 0.65;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* ============================================================================
+ * Mobile Optimization (<= 768px)
+ * Full-screen sheet, compact collapsible preview, thumb-friendly bottom bar.
+ * ============================================================================ */
+@media (max-width: 768px) {
+    #fw_modal_backdrop {
+        padding: 0;
     }
 
-    #fw_modal .fw_modal_body {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
-        overflow-y: auto;
+    #fw_modal {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: none;
+    }
+
+    #fw_modal .fw_header {
+        padding: 8px 10px;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    #fw_modal .fw_brand span {
+        display: none;
+    }
+
+    #fw_modal .fw_slot_btn {
+        padding: 5px 9px;
+        font-size: 11.5px;
+    }
+
+    #fw_modal .fw_slot_btn_sub {
+        display: none;
+    }
+
+    #fw_modal .fw_body {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
     }
 
     #fw_modal .fw_preview_col {
         border-right: none;
-        border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.12));
-        overflow-y: visible;
+        border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.14));
+        padding: 8px 10px;
+        gap: 7px;
+        overflow: visible;
+        flex-shrink: 0;
+    }
+
+    #fw_modal .fw_mobile_only {
+        display: inline-flex;
+    }
+
+    /* Compact preview on mobile by default so the font list gets ~60% height */
+    #fw_modal .fw_preview_col.fw_mobile_compact .fw_mock_ui,
+    #fw_modal .fw_preview_col.fw_mobile_compact .fw_mock_name,
+    #fw_modal .fw_preview_col.fw_mobile_compact .fw_mock_mes_text blockquote,
+    #fw_modal .fw_preview_col.fw_mobile_compact .fw_mock_plain,
+    #fw_modal .fw_preview_col.fw_mobile_compact .fw_mock_code_p,
+    #fw_modal .fw_preview_col.fw_mobile_compact .fw_mode_desc {
+        display: none;
+    }
+
+    #fw_modal .fw_preview_col.fw_mobile_compact .fw_mock_mes {
+        padding: 8px 10px;
+        gap: 4px;
+    }
+
+    #fw_modal .fw_preview_col.fw_mobile_compact .fw_mock_mes_text {
+        font-size: 13.5px;
+        line-height: 1.55;
+    }
+
+    #fw_modal .fw_preview_footer {
+        padding-top: 6px;
+        gap: 6px;
+    }
+
+    #fw_modal .fw_library_col {
+        flex: 1;
+        min-height: 0;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+        gap: 7px;
     }
 
     #fw_modal .fw_adder_grid {
         grid-template-columns: 1fr;
+    }
+
+    #fw_modal .fw_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    #fw_modal .fw_card {
+        padding: 8px;
+    }
+
+    #fw_modal .fw_status_line .fw_kbd_hint {
+        display: none;
     }
 }
