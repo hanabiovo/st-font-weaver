@@ -642,7 +642,7 @@
     color: #fff;
 }
 
-/* Horizontal Scrollable Category Strip */
+/* Horizontal Scrollable Category Strip (hidden scrollbar; wheel + touch swipe) */
 #fw_modal .fw_cat_strip {
     display: flex;
     flex-wrap: nowrap;
@@ -653,22 +653,14 @@
     overflow-y: hidden;
     touch-action: pan-x;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     flex-shrink: 0;
-    padding: 0 2px 4px;
+    padding: 0 2px 1px;
 }
 
 #fw_modal .fw_cat_strip::-webkit-scrollbar {
-    height: 3px;
-}
-
-#fw_modal .fw_cat_strip::-webkit-scrollbar-thumb {
-    background: var(--SmartThemeBorderColor, rgba(128, 128, 128, 0.35));
-    border-radius: 999px;
-}
-
-#fw_modal .fw_cat_strip::-webkit-scrollbar-track {
-    background: transparent;
+    display: none;
 }
 
 #fw_modal .fw_cat_pill {
