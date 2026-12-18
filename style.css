@@ -565,13 +565,16 @@
     flex-shrink: 0;
 }
 
+#fw_modal .fw_btn_mode,
 #fw_modal .fw_btn_reset {
     margin: 0;
     width: auto;
     height: 28px;
     min-height: 28px;
-    padding: 0 10px;
+    padding: 0 9px;
     font-size: 12px;
+    gap: 4px;
+    white-space: nowrap;
 }
 
 #fw_modal .fw_btn_apply {

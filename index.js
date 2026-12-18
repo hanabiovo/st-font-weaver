@@ -29,10 +29,12 @@ import { BUILTIN_FONTS } from './fonts.js';
     const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.label]));
     const MODE_SUMMARY_LINE = '保护：不碰状态栏 · 自然：优先状态栏自带字体 · 覆盖：全部强换（保留图标与代码）';
 
+    const MODE_ORDER = ['strict', 'gentle', 'force'];
+
     const CHAT_MODES = {
-        strict: { label: '保护模式', shortDesc: MODE_SUMMARY_LINE },
-        gentle: { label: '自然模式', shortDesc: MODE_SUMMARY_LINE },
-        force: { label: '覆盖模式', shortDesc: MODE_SUMMARY_LINE },
+        strict: { label: '保护模式', shortLabel: '保护', icon: 'fa-shield-halved', shortDesc: MODE_SUMMARY_LINE },
+        gentle: { label: '自然模式', shortLabel: '自然', icon: 'fa-feather', shortDesc: MODE_SUMMARY_LINE },
+        force: { label: '覆盖模式', shortLabel: '覆盖', icon: 'fa-layer-group', shortDesc: MODE_SUMMARY_LINE },
     };
 
     const DEFAULT_SETTINGS = {
@@ -54,6 +56,7 @@ import { BUILTIN_FONTS } from './fonts.js';
         searchQuery: '',
         trialUiId: '',
         trialChatId: '',
+        trialChatMode: 'strict',
         adderOpen: false,
         adderMode: 'zeoseven', // 'zeoseven' | 'local'
         filteredIds: [],
@@ -311,7 +314,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         // Chat preview: ONLY target .mes_text within the active protection scope;
         // .name_text, .timestamp, .mesIDDisplay, .mes_buttons keep current UI font.
         if (chatStack) {
-            chunks.push(buildChatRules('#fw_modal .fw_preview_chat_wrap .mes_text', chatStack, state.settings.chatMode));
+            chunks.push(buildChatRules('#fw_modal .fw_preview_chat_wrap .mes_text', chatStack, state.trialChatMode));
         }
 
         // UI preview: apply trial UI font to native UI replica while preserving icons & code
@@ -517,10 +520,14 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             const mode = btn.dataset.mode;
             if (!CHAT_MODES[mode]) return;
             state.settings.chatMode = mode;
+            state.trialChatMode = mode;
             saveSettings();
             applyGlobalFonts();
             syncDrawerState();
-            if (state.modalOpen) applyPreviewTrialFont();
+            if (state.modalOpen) {
+                renderPreviewBar();
+                applyPreviewTrialFont();
+            }
         });
     }
 
@@ -796,6 +803,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
                             <span class="fw_preview_loading" id="fw_preview_loading"></span>
                         </div>
                         <div class="fw_preview_actions">
+                            <button type="button" class="menu_button fw_btn_mode" id="fw_mode_cycle_btn" title="文内组件字体保护（点击切换：保护 / 自然 / 覆盖）"></button>
                             <button type="button" class="menu_button fw_btn_reset" id="fw_reset_slot_btn">还原默认</button>
                             <button type="button" class="menu_button fw_btn_apply" id="fw_apply_btn">
                                 <i class="fa-solid fa-check"></i> 应用
@@ -897,6 +905,14 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
             renderPreviewSceneVisibility();
             renderPreviewBar();
             renderSpecimenSelection();
+            applyPreviewTrialFont();
+        });
+
+        // Cycle component protection mode in preview (chat tab only)
+        backdrop.querySelector('#fw_mode_cycle_btn')?.addEventListener('click', () => {
+            const idx = MODE_ORDER.indexOf(state.trialChatMode);
+            state.trialChatMode = MODE_ORDER[(idx + 1) % MODE_ORDER.length];
+            renderPreviewBar();
             applyPreviewTrialFont();
         });
 
@@ -1010,10 +1026,15 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
     function commitTrialToGlobal() {
         const trialId = getActiveSlotTrialId();
         const savedId = getActiveSlotSavedId();
-        if (trialId === savedId) return;
+        const modeChanged = state.activeSlot === 'chat' && state.trialChatMode !== state.settings.chatMode;
+        if (trialId === savedId && !modeChanged) return;
 
-        if (state.activeSlot === 'ui') state.settings.uiFontId = trialId;
-        else state.settings.chatFontId = trialId;
+        if (state.activeSlot === 'ui') {
+            state.settings.uiFontId = trialId;
+        } else {
+            state.settings.chatFontId = trialId;
+            state.settings.chatMode = state.trialChatMode;
+        }
         state.settings.enabled = true;
 
         saveSettings();
@@ -1177,6 +1198,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         state.activeSlot = initialSlot === 'ui' ? 'ui' : 'chat';
         state.trialUiId = state.settings.uiFontId;
         state.trialChatId = state.settings.chatFontId;
+        state.trialChatMode = state.settings.chatMode;
 
         const backdrop = document.getElementById(MODAL_BACKDROP_ID);
         backdrop?.classList.remove('fw_hidden');
@@ -1190,6 +1212,7 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         state.modalOpen = false;
         state.trialUiId = state.settings.uiFontId;
         state.trialChatId = state.settings.chatFontId;
+        state.trialChatMode = state.settings.chatMode;
         const backdrop = document.getElementById(MODAL_BACKDROP_ID);
         backdrop?.classList.add('fw_hidden');
         const previewStyle = document.getElementById(PREVIEW_STYLE_ID);
@@ -1229,11 +1252,13 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
     function renderPreviewBar() {
         const trialId = getActiveSlotTrialId();
         const savedId = getActiveSlotSavedId();
-        const isTrying = trialId !== savedId;
+        const modeChanged = state.activeSlot === 'chat' && state.trialChatMode !== state.settings.chatMode;
+        const isTrying = trialId !== savedId || modeChanged;
         const font = getFontById(trialId);
 
         const badgeEl = document.getElementById('fw_status_badge');
         const nameEl = document.getElementById('fw_preview_font_name');
+        const modeBtn = document.getElementById('fw_mode_cycle_btn');
         const applyBtn = document.getElementById('fw_apply_btn');
         const resetBtn = document.getElementById('fw_reset_slot_btn');
 
@@ -1243,6 +1268,15 @@ ${scopeSelector} :not(i):not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands
         }
         if (nameEl) {
             nameEl.textContent = font ? font.name : '酒馆默认';
+        }
+        if (modeBtn) {
+            const isChat = state.activeSlot === 'chat';
+            modeBtn.style.display = isChat ? '' : 'none';
+            if (isChat) {
+                const cfg = CHAT_MODES[state.trialChatMode] || CHAT_MODES.strict;
+                modeBtn.innerHTML = `<i class="fa-solid ${cfg.icon}"></i><span>${cfg.shortLabel}</span>`;
+                modeBtn.title = `当前：${cfg.label}（点击切换：保护 / 自然 / 覆盖）`;
+            }
         }
         if (applyBtn) {
             applyBtn.disabled = !isTrying;
